@@ -1,6 +1,6 @@
 ---
 name: exact-perf
-description: Frame-budget performance for Expo Exact apps on iOS and Android. Covers what runs per frame and per pointer move, host-side vs round-trip work in Contract, backdrop-filter/blur and material cost (including the Android stacked-backdrop 2^n−1 blur bug), infinite animations, long lists, native views in rows, measuring with `dumpsys gfxinfo` (janky %, percentiles), Perfetto traces, Exact's iOS feel probe and `perf frames`, and the usual fixes. Use it whenever an Exact app is laggy, janky, stutters, drops frames, pans or scrolls slowly, heats the phone or drains battery, an ANR appears, or before adding blur/glass, a scroll effect or an infinite animation over a map or list. Do not use it for React Native/Hermes profiling, web Lighthouse work, or backend latency.
+description: Frame-budget performance for Expo Exact apps on iOS and Android. Covers what runs per frame and per pointer move, host-side vs round-trip work in Contract, backdrop-filter/blur and material cost (including the Android stacked-backdrop 2^n−1 blur bug and blur over a native map's SurfaceView/TextureView), infinite animations, long lists, native views in rows, measuring with `dumpsys gfxinfo` (janky %, percentiles), Perfetto traces, Exact's iOS feel probe and `perf frames`, and the usual fixes. Use it whenever an Exact app is laggy, janky, stutters, drops frames, pans or scrolls slowly, heats the phone or drains battery, an ANR appears, or before adding blur/glass, a scroll effect or an infinite animation over a map or list. Do not use it for React Native/Hermes profiling, web Lighthouse work, or backend latency.
 ---
 
 # Exact performance: find whose time it is, then fix the cause
@@ -24,13 +24,15 @@ Budget per frame: 16.7 ms at 60 Hz, 8.3 ms at 120 Hz (ProMotion, many Android ph
 
 ## 2. The Android backdrop trap
 
-On Exact's Android painted host, each `backdrop-filter` box replays everything beneath it into a new layer. Until the fix in expo/exact PR #3513 ("stacked backdrop-filter boxes blur once each a frame, not 2^n − 1 times"), overlapping blurred boxes rebuilt earlier backdrops recursively: n blurred controls = 2^n − 1 blurs per frame (8 = 255). A map with a blurred search pill, chips, buttons and a tab bar measured 89% janky frames and an ANR. Replacing all but one blur with a dense tint dropped panning to 7% janky (p50 300 → 23 ms).
+On Exact's Android painted host, each `backdrop-filter` box replays everything beneath it into a new layer. Until the fix in expo/exact PR #3513 ("stacked backdrop-filter boxes blur once each a frame, not 2^n − 1 times"; **merged 2026-12-05** as 97902ca, so any Exact `main` from that day on has it: check with `git merge-base --is-ancestor 97902ca HEAD` in `.exact/checkout`), overlapping blurred boxes rebuilt earlier backdrops recursively: n blurred controls = 2^n − 1 blurs per frame (8 = 255). A map with a blurred search pill, chips, buttons and a tab bar measured 89% janky frames and an ANR. Replacing all but one blur with a dense tint dropped panning to 7% janky (p50 300 → 23 ms).
 
 Rules until your Exact includes that fix (and still good practice after it):
 - **One blurred surface over moving content** on Android (the sheet or the tab bar). Other floating controls get a dense translucent tint (`light-dark(#FFFFFFE6, #1E2229E6)`) plus a hairline and shadow.
 - Never nest blurred boxes. Never put an infinite animation inside or beneath a blurred box.
 - Android < 12 draws no blur at all, so tint-only must read well anyway.
 - iOS uses UIKit materials (`backgroundMaterial`), which are cheap. Don't let iOS results hide Android cost.
+
+**Blur over a native map view.** A native map (Yandex MapKit, Google Maps, Mapbox) draws into its own `SurfaceView`, which the painted host cannot read, so a `backdrop-filter` above it shows only its tint until the package draws the map into a `TextureView` instead (Yandex MapKit: its `movable` platform view, `PlatformViewFactory.Attribute.MOVABLE`; Android 12+ only, since older versions blur nothing anyway). That switch alone is expensive: a texture copy per frame, and on an Android emulator a Yandex map in TextureView mode measured about **81% janky frames while panning** before any blur was added. Blur over a native map therefore costs the TextureView *and* the blur per frame. Default to a dense tint over native maps on Android and keep the SurfaceView; buy the blur only after measuring it on a mid-range phone. iOS needs none of this: UIKit materials sample the map directly.
 
 ## 3. Measure
 
@@ -42,7 +44,7 @@ adb shell dumpsys gfxinfo <package> reset
 adb shell dumpsys gfxinfo <package> | grep -E "Total frames|Janky frames|50th|90th|95th|99th"
 ```
 
-Read janky % and the 50th/90th percentiles. Compare against a baseline build with the same steps, and start from `adb shell pm clear <package>`, because Exact restores the last screen and open sheets. Emulators exaggerate GPU costs, so confirm on a mid-range phone. Deeper: a Perfetto trace (`adb shell perfetto -o /data/misc/perfetto-traces/t.pftrace -t 10s gfx view sched freq` and open it in ui.perfetto.dev), looking for long `DrawFrame`/`RenderThread` slices and repeated layer creation.
+Read janky % and the 50th/90th percentiles. `gfxinfo` counts only the app's HWUI (view/RenderThread) frames: a native map in a `SurfaceView` renders on its own surface, and those frames are not in the numbers at all. A map pan with no overlay change can read as "smooth" while the map itself stutters, and switching the map to a `TextureView` moves its cost into the counted frames, so before/after numbers across that switch are not comparable. For map content use `adb shell dumpsys SurfaceFlinger --latency <SurfaceView layer name>` (layer names from `dumpsys SurfaceFlinger --list`) or a Perfetto trace, and confirm by eye on a screen recording. Compare against a baseline build with the same steps, and start from `adb shell pm clear <package>`, because Exact restores the last screen and open sheets. Emulators exaggerate GPU costs, so confirm on a mid-range phone. Deeper: a Perfetto trace (`adb shell perfetto -o /data/misc/perfetto-traces/t.pftrace -t 10s gfx view sched freq` and open it in ui.perfetto.dev), looking for long `DrawFrame`/`RenderThread` slices and repeated layer creation.
 
 **iOS (release build):**
 
@@ -64,6 +66,7 @@ Not evidence: development builds (agent and dev menu included), runs that read t
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Map pan janky on Android, fine on iOS | several `backdrop-filter`/materials over the map | one blur max; tint the rest (section 2) |
+| Map pan janky after "making the glass blur the map" | the native map switched to a TextureView | keep the SurfaceView and tint over the map (section 2); measure map frames outside gfxinfo |
 | Constant jank even when idle | an infinite animation (live dot, shimmer) over/under a blur, or `every(frame)` | stop loops when not needed; gate on `prefersReducedMotion`, visibility and Low Power Mode |
 | Header effect lags the finger | `scroll=` action writing offset state | `scroll-timeline` + `animation-timeline`; or store a boolean |
 | Long list hitches | not virtualized, heavy rows, unstable keys | `list virtualized=true estimated-item-height=…`, stable `key=`, fewer nested boxes |

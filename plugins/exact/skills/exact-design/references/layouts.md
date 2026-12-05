@@ -52,6 +52,31 @@ column navigationKey=`${e.id}` navigationPresentation="modal" navigationDetent="
 - Android draws an M3 bottom sheet (28-dp corners, 32% scrim). Don't paint a second header band of another tint, since header and body share one ground.
 - Header: title left; on iOS a Done/Close at the trailing end; on Android a close icon or the handle alone. Don't put both "Done" and "Show N results" in one sheet.
 - Sticky action: a `row` after the scroller inside the route.
+- The `header` above is right only for a plain bar (one heading, Close/Done). On iOS a route's first-child `header` holding a heading, text after it and buttons **becomes the sheet's navigation bar**: the heading is centred as the bar title (large at `aria-level=1`), the next text its subtitle, and anything the bar has no item for (a logo, a row of chips) is pushed below. For a designed card header (logo, title, status line, close), use a `column`, not a `header`.
+
+### A sheet with a designed card header
+
+```contract
+column navigationKey=`${e.id}` navigationPresentation="modal" navigationDetent="medium large"
+  navigationGrabber="visible" position="absolute" inset=0
+  column gap=4 padding="16px 16px 8px"                 // a column, NOT a header
+    row gap=12 align-items="center"
+      box width=40 height=40 border-radius=10 background-color="-exact-secondary-fill" aria-hidden=true
+      text "Tashkent City Mall" role="heading" aria-level=2 font="-exact-title3" flex=1 min-width=0
+        white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+      button press=back aria-label="Close" width=44 height=44 appearance="none" testId="card-close"
+        image "symbol:close"
+    text "2 of 4 free · 120 kW" font="-exact-subheadline" color="-exact-secondary-label"
+  list virtualized=true estimated-item-height=56 flex=1 min-height=0 testId="connectors"
+    for i in range(40) key=i
+      text `Connector ${i + 1}` height=56 padding="0px 16px"
+```
+
+The title stays left beside its logo on both platforms, and the Close is a 44-pt target you own.
+
+## Virtualized lists: exactly one keyed `for`
+
+A `list virtualized=true` holds exactly **one direct keyed `for`**, and each row template has one root in normal flow. A second `for` beside it is refused: `lower-collection-template` "a virtualized list holds one direct `for`". Merge the data into one array first (a `derive` that concatenates sections, rows carrying a `kind` you `match` on), put the other `for` inside an element (all of its rows mount), or use a second list. A vertical `appearance="none"` list may hold fixed content before and after the `for`. The snippet above shows the shape.
 
 ## A content row
 

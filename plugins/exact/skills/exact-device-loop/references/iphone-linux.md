@@ -51,6 +51,7 @@ pymobiledevice3 developer dvt screenshot --udid <UDID> shot.png
 - `launch-application --console` can fail with 10002. Launch without it.
 - iOS 17+ developer services make their own no-root userspace tunnel: no tunneld or sudo needed.
 - Dark mode / text size: set them on the phone (Settings), or tap Settings with the runner below.
+- **SpringBoard alerts first.** A freshly installed build can launch under a system alert ("Finish Setting Up iPhone", Apple ID or update prompts, a permission request). Look at the first screenshot before trusting it; dismiss the alert with the runner's `alert` (prints title and buttons) then `accept`/`deny` or a tap on its button, or by hand on the phone, then relaunch and shoot again.
 
 ## 4. Taps inside the app (advanced)
 

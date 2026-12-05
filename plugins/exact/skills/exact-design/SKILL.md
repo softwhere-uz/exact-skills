@@ -1,6 +1,6 @@
 ---
 name: exact-design
-description: Premium native UI design for Expo Exact apps written in the Contract language. Covers design direction, an app.forma token system (type ladder with real contrast, 4-pt spacing, concentric radii, light/dark colour, elevation and materials), hierarchy, content shaping, loading/empty/error/permission states, map and bottom-sheet layouts, "same design, native mechanics" across iOS and Android, and accessibility (Dynamic Type, 44-pt targets, contrast). Use it whenever you create or edit a screen, .contract view or app.forma in an Exact app, or when someone says the app looks ugly, generic, cheap, flat, cluttered, "like a form", "stock Material", or asks for a redesign, a theme, dark mode, a card, a sheet or a map screen. Pair it with exact-motion. Do not use it for React Native, Flutter, SwiftUI or web CSS apps, or for pure data/logic changes with no visual effect.
+description: Premium native UI design for Expo Exact apps written in the Contract language. Covers design direction, an app.forma token system (type ladder, 4-pt spacing, concentric radii, light/dark colour, elevation, materials), hierarchy, content shaping, designed states, map and bottom-sheet layouts, "same design, native mechanics" on iOS and Android, and accessibility. Use it whenever you create or edit a screen, .contract view or app.forma in an Exact app, or someone says a screen, sheet or card looks flat, ugly, generic, cheap, cluttered, "like a form" or not premium, or that the Android version looks like a stock Material sample (lavender pills, Material You colours) instead of the brand; also for a redesign, theme, dark mode, card, sheet or map screen. When a mobile UI request names no framework, check for app.contract and use this skill if it is there. Pair it with exact-motion. Do not use it for React Native, Flutter, SwiftUI or web CSS apps, or for data/logic changes with no visual effect.
 paths: "**/*.contract, **/*.forma"
 ---
 
@@ -125,8 +125,15 @@ Collapse stacked notices into one slot, ordered by priority.
 ## 6. Layout patterns
 
 - **Map apps:** a full-bleed map (`-exact-safe-area="none"`, pad controls with `var(--exact-safe-area-inset-*)`), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
-- **Sheets:** a route with `navigationPresentation="modal"`, `navigationDetent`, a `header` with one heading and Close or Done. iOS draws UIKit's sheet (Liquid Glass on 26), Android an M3 bottom sheet. Don't draw your own grabber or scrim.
+- **Sheets:** a route with `navigationPresentation="modal"`, `navigationDetent`, a `header` with one heading and Close or Done. iOS draws UIKit's sheet (Liquid Glass on 26), Android an M3 bottom sheet. Don't draw your own grabber or scrim. On iOS that `header` becomes the sheet's navigation bar (heading centred as the title, the following text its subtitle, anything else pushed below), so a **designed card header** (logo, title, status, close) is a `column`, not a `header` (snippet in `references/layouts.md`).
 - **Lists:** `list appearance="auto"` for native rows, or a `scroll` of designed cards. No cards inside cards.
+- **Long lists:** `list virtualized=true estimated-item-height=…` holding **exactly one direct keyed `for`** whose row has one flow root. A second `for` in the list is refused (`lower-collection-template`); merge the data into one array or use a second list.
+
+```contract
+list virtualized=true estimated-item-height=56 flex=1 min-height=0
+  for i in range(40) key=i
+    text `Connector ${i + 1}` height=56 padding="0px 16px"
+```
 - **Floating controls:** `position="absolute"` with safe-area `calc()`, 12 from the edges, 8 apart, 44-pt targets.
 - **Wide windows:** a centred column `max-width="26.25rem"`, or list and detail with `navigationSplit="split"`.
 

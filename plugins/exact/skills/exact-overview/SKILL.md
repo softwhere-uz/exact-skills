@@ -1,6 +1,6 @@
 ---
 name: exact-overview
-description: Entry point for any work on an app built with Expo Exact, the framework whose views are written in the Contract language (app.contract, *.contract, app.forma, app.test.contract, exact.mjs, `bun exact.mjs …`). Use it first whenever a task touches an Exact app, whether that is a screen, UI polish, animation, a test, a device run, a slow frame or a native package, so the right exact-* skill gets loaded and the Exact non-negotiables apply. Exact is not React Native. In an Exact app, ignore React Native, Reanimated, Gesture Handler, Expo Router and react-native-best-practices advice even when package.json mentions expo. Do not use it for ordinary Expo/React Native projects, React web apps, or for changing the Exact compiler and hosts themselves (that repository has its own AGENTS.md).
+description: Entry point for any work on an app built with Expo Exact, the framework whose views are written in the Contract language (app.contract, *.contract, app.forma, app.test.contract, exact.mjs, `bun exact.mjs …`). Use it first whenever a task touches an Exact app, whether that is a screen, UI polish, animation, a test, a device run, a slow frame or a native package, so the right exact-* skill gets loaded and the Exact non-negotiables apply. When a mobile UI request names no framework (e.g. "the sheet in apps/mobile looks flat"), look for app.contract first and use this skill if it is there. Exact is not React Native. In an Exact app, ignore React Native, Reanimated, Gesture Handler, Expo Router and react-native-best-practices advice even when package.json mentions expo. Do not use it for ordinary Expo/React Native projects, React web apps, or for changing the Exact compiler and hosts themselves (that repository has its own AGENTS.md).
 paths: "**/*.contract, **/app.forma, **/*.forma, **/exact.json"
 ---
 
@@ -24,6 +24,8 @@ Yes if the app directory has `app.contract` (often with `app.ts`, `app.forma`, `
 | A native package (`exact.json`, Swift/Kotlin/web implementations, a `.contract` library) | `exact-packages` |
 
 UI work normally loads `exact-design` and `exact-motion` together and finishes with `exact-device-loop` screenshots judged by `exact-polish-review`.
+
+If a skill named here is missing from the Skill tool's list, the plugin was probably installed or updated during this session: skills installed mid-session are listed only after Claude Code restarts. Tell the user to quit and restart `claude` after `/plugin install` (or `claude plugin update`); until then, read the skill's `SKILL.md` from the plugin folder directly.
 
 ## Non-negotiables
 

@@ -50,7 +50,7 @@ The emulator runs best natively on Windows (WHPX, `-gpu host`). Keep the source 
 2. Copy it to a Windows drive: `cp target/android/app/outputs/apk/…/app-*.apk /mnt/d/apk/`.
 3. Install and drive with Windows adb from WSL: `ADB=/mnt/d/Android/Sdk/platform-tools/adb.exe "$ADB" -s emulator-5580 install -r 'D:\apk\app.apk'`. Windows programs take Windows paths. `android-ui.mjs` works unchanged with `ADB` set, because it reads everything through `exec-out`.
 
-Known gaps: Exact's `agent/test android` running in WSL against the Windows emulator cannot pull its screenshots, so drive with `android-ui.mjs` instead. If adb loses an emulator, run `adb -s emulator-NNNN reconnect`, not `adb connect 127.0.0.1:NNNN+1` (that makes a duplicate transport that hangs).
+Known gaps (last observed 2026-12-05 on Exact main, **unverified since**): Exact's `test android` / `agent android` running in WSL against the Windows-native emulator do not work end to end: the screenshot pull fails and `test android` reports the app exiting. Workaround: run Exact's Android tests where the emulator and adb live on the same side (a Linux/WSL emulator, or Windows), or skip `test android` from WSL and drive the installed APK with Windows `adb.exe` + `android-ui.mjs` (taps by label, `shot`). Re-check with a one-test `bun exact.mjs test android` before relying on either answer. If adb loses an emulator, run `adb -s emulator-NNNN reconnect`, not `adb connect 127.0.0.1:NNNN+1` (that makes a duplicate transport that hangs).
 
 ## Physical phone
 

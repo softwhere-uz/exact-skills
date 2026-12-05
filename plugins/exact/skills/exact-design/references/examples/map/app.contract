@@ -2,6 +2,7 @@
 routes nav
   map "/"
     station "/station/:id"
+    card "/card/:id"
 
 shape Media
   prefersReducedMotion: bool
@@ -47,3 +48,20 @@ component App
               button id="back" press=back aria-label="Close" testId="close"
                 image "symbol:close"
             text "Free now" padding=16
+        if e.name == "card"
+          column navigationKey=`${e.id}` navigationPresentation="modal" navigationDetent="medium large"
+            navigationGrabber="visible" position="absolute" inset=0
+            // A designed card header is a column, not a `header`: on iOS a header holding a heading
+            // and text becomes the sheet's navigation bar (title centred, the rest pushed below).
+            column gap=4 padding="16px 16px 8px"
+              row gap=12 align-items="center"
+                box width=40 height=40 border-radius=10 background-color="-exact-secondary-fill" aria-hidden=true
+                text "Tashkent City Mall" role="heading" aria-level=2 font="-exact-title3" flex=1 min-width=0
+                  white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+                button press=back aria-label="Close" width=44 height=44 appearance="none" testId="card-close"
+                  image "symbol:close"
+              text "2 of 4 free · 120 kW" font="-exact-subheadline" color="-exact-secondary-label"
+            // A virtualized list holds exactly one direct keyed `for` (one flow root per row).
+            list virtualized=true estimated-item-height=56 flex=1 min-height=0 testId="connectors"
+              for i in range(40) key=i
+                text `Connector ${i + 1}` height=56 padding="0px 16px"

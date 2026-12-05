@@ -14,7 +14,7 @@ General design and motion skills target CSS, React Native or SwiftUI, and they p
 | `exact-perf` | Frame budget, what runs per frame, the Android stacked-backdrop blur trap, measuring with `dumpsys gfxinfo`, Perfetto and Exact's iOS feel probe, common fixes. |
 | `exact-packages` | Writing native packages like exact-glass: interface `exact.json`, Kotlin/Swift/web implementations, a Contract library on top, config keys, verification and publishing. |
 
-Every Contract and forma snippet was compiled with `contract build` / `contract forma check` from Exact `main` (f5cd33079, 2026-12-04). The motion example's tests pass on the web target. See [Verification](#verification).
+Every Contract and forma snippet was compiled with `contract build` / `contract forma check` from Exact `main` (4197d3286, 2026-12-05). The motion example's tests passed on the web target (checked at f5cd33079; the example is unchanged since). See [Verification](#verification).
 
 ## Install
 
@@ -26,6 +26,8 @@ Every Contract and forma snippet was compiled with `contract build` / `contract 
 ```
 
 From a terminal: `claude plugin marketplace add softwhere-uz/exact-skills && claude plugin install exact@exact-skills`.
+
+**Restart Claude Code after installing or updating.** A session that was already running when the plugin was installed does not list the new skills in its Skill tool, so they neither auto-load nor answer `/exact:…` until you quit and start `claude` again (the same after `claude plugin update`).
 
 Skills are namespaced `/exact:exact-design`, `/exact:exact-motion`, and so on. Claude also loads them on its own: each skill's description names its triggers, and `paths:` globs activate the design and motion skills when `.contract`/`.forma` files are touched.
 

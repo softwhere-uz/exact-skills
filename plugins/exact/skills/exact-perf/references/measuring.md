@@ -17,6 +17,19 @@ Run each variant 3 times and report the median. Use the same device, the same da
 
 From WSL against a Windows emulator, use the Windows `adb.exe` for every step.
 
+## Native map views (SurfaceView) are not in gfxinfo
+
+`dumpsys gfxinfo` reports the app window's HWUI frames only. A native map (Yandex MapKit, Google Maps, Mapbox) in its default `SurfaceView` renders to a separate surface, so its frames never appear there: a pan can read "smooth" while the tiles stutter. Switching the map to a `TextureView` (needed for a `backdrop-filter` over it to blur the tiles) folds the map into the counted frames, so gfxinfo numbers before and after that switch measure different things. For the map itself:
+
+```sh
+adb shell dumpsys SurfaceFlinger --list | grep -i surfaceview     # find the map's layer name
+adb shell dumpsys SurfaceFlinger --latency-clear
+#   … pan the map …
+adb shell dumpsys SurfaceFlinger --latency '<layer name>'         # one line per frame: desired / actual / ready (ns)
+```
+
+Gaps between successive actual-present times above the refresh period are dropped map frames. A Perfetto trace with `gfx` shows the same per layer. Confirm by eye on `adb shell screenrecord`.
+
 ## Perfetto
 
 ```sh

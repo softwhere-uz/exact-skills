@@ -13,7 +13,7 @@ Design is judged on pixels from real devices. This skill gets those pixels on ev
 |---|---|---|---|
 | Any machine, quick look | `bun exact.mjs web` | `bun exact.mjs agent web "tap x" "screenshot .exact/a.png"` | Exact `docs/start-here.md` |
 | Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `scripts/android-ui.mjs` (adb + uiautomator), or `bun exact.mjs agent android` | `references/android.md` |
-| Windows-native emulator, code in WSL | build the APK in WSL, install with Windows `adb.exe` | `ADB=/mnt/<drive>/…/adb.exe` + `scripts/android-ui.mjs` | `references/android.md` |
+| Windows-native emulator, code in WSL | build the APK in WSL, install with Windows `adb.exe` | `ADB=/mnt/<drive>/…/adb.exe` + `scripts/android-ui.mjs`. Exact's own `test android` / `agent android` from WSL against this emulator did not work as of 2026-12-05 (screenshot pull fails, app reported exiting; unverified since) | `references/android.md` |
 | Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device` | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
 | iPhone + Linux/WSL, no Mac | `bun exact.mjs ios --device --archive x.ipa --unsigned --development`, sign with rcodesign | `pymobiledevice3` install / launch / screenshot | `references/iphone-linux.md` |
 
@@ -51,6 +51,8 @@ Exact exposes `aria-label` as content-description and visible text as text, so t
 2. Provision once with `xtool` (a paid team creates App ID `XTL-<TEAM>.<bundle id>`); set `app.json` `id`/`app.id` to that App ID in a work copy.
 3. `bun exact.mjs ios --device --archive out/app.ipa --unsigned --development`, then embed the profile and sign with `rcodesign sign --p12-file … --entitlements-xml-file … Payload/<App>.app`.
 4. `pymobiledevice3 apps install out/app-signed.ipa` → `pymobiledevice3 mounter auto-mount` (after an iOS update) → `pymobiledevice3 developer core-device launch-application <bundle id>` → `pymobiledevice3 developer dvt screenshot shot.png`.
+
+**Before the first screenshot, clear system alerts.** A freshly installed development build often launches *under* a SpringBoard alert ("Finish Setting Up iPhone", a software-update or Apple ID prompt, "Allow … to use your location"), so the first shot shows the alert, not your app. Check the shot; with the XCUITest runner below, ask it for the current `alert` and dismiss it (`accept`/`deny`, or tap its button) before shooting; without it, dismiss it on the phone by hand and relaunch.
 
 Taps inside the app from Linux need an XCUITest runner on the phone. That is the advanced path in `references/iphone-linux.md`. Without it, drive iOS state through the app's own deep links or test builds, and still get screenshots.
 

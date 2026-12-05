@@ -126,7 +126,7 @@ component App
       text `${count}` font-variant-numeric="tabular-nums" -exact-content-transition="numeric"
 ```
 
-More forms (shared elements, zoom, route parts, timelines, drag-driven, symbol effects, shimmer, sheets that follow a finger) are in `references/recipes.md`.
+More forms (shared elements, zoom, route parts, timelines, drag-driven, symbol effects, shimmer, sheets that follow a finger) are in `references/recipes.md`. A custom drag sheet that holds a field must cap its height relative to the route (`max-height="calc(100% - var(--exact-safe-area-inset-top) - 12px)"`) or the iOS keyboard pushes its top off screen; see the recipe.
 
 ## 5. Reduced motion
 
