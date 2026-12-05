@@ -65,6 +65,20 @@ Velocity ≥ 250 pt/s goes to the next stop in its direction, otherwise the near
 
 **The keyboard.** The host shrinks the route above the software keyboard, so a sheet with a fixed height (or a fixed `max-height` such as 480) that holds a search field slides its top off the screen when the iOS keyboard opens. Cap it relative to the route instead: `max-height="calc(100% - var(--exact-safe-area-inset-top) - 12px)"` (compiles as written), and keep the snap stops as they are; the cap wins while the keyboard is up. Put `keyboardDismissMode="on-drag"` on the sheet's `list`/`scroll` so dragging the results puts the keyboard away (`"interactive"` lets a drag that reaches the keyboard pull it down; Android 10 just dismisses). Without it a drag leaves the keyboard up, as a hand-built UIKit list does. A Done button that calls `blur()` covers the rest (`contract vocab keyboard-and-focus`).
 
+**Keys over the end of an in-page sheet (iOS).** When the sheet runs to the screen's foot under a tab bar, as a map's results sheet does, the last rows can still sit under the keys. End the sheet with a spacer sized from the viewport's `keyboardHeight` **minus the tab bar's height**: the keys cover the tab bar's band too, so a spacer of the full keyboard height counts the bar twice and leaves a gap above the keys (VoltAI on an iPhone 12 Pro: keys 301 pt, bar 83 pt, spacer 218 pt).
+
+```contract
+shape Viewport
+  keyboardHeight: number
+...
+  resource media = exactViewport() as shape Viewport
+  state barClear = 0          // the tab bar's height, measured from layout
+...
+    list keyboardDismissMode="on-drag" flex=1 min-height=0
+      ...
+    column height=max(0, media.keyboardHeight - barClear) flex-shrink=0 aria-hidden=true
+```
+
 ## Swipe to reply
 
 ```contract

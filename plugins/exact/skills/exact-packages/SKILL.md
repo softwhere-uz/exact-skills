@@ -70,6 +70,24 @@ Each `<platform>/exact.json` is `"kind": "implementation"`, `"implements": "my-p
 **Accessibility:** a native view is one element under its box's `aria-label` with its `role`'s traits, unless it exposes its own `accessibilityElements`.
 **Apple host limits:** Info.plist keys, entitlements and app-delegate calls come only from Exact's closed allow-lists (`plistKeys`); ask upstream for a new entry.
 
+### GPU surfaces (a Rust renderer for the painted hosts)
+
+A package can also draw with wgpu where it has no native view (exact-pdf does this for Linux and Windows): a `gpu` block beside `views` in the main `exact.json`, naming a standalone crate in the package whose only Exact dependency is `exact-gpu`:
+
+```json
+"gpu": {
+  "crate": "rust",
+  "exactGpu": "0.4",
+  "surfaces": { "exactPdf": { "arity": 9, "factory": "exact_pdf_surface::surface" } },
+  "targets": ["linux", "windows"]
+}
+```
+
+Each factory returns `Box<dyn exact_gpu::Surface>`; Exact's `docs/contract-for-agents.md` (the `gpu` block) and `packages/fixtures/sky` are the reference. **`Surface::device_lost(&mut self) -> bool` returns a bool** (it used to return nothing; an old `fn device_lost(&mut self) {}` no longer compiles). It runs when the GPU device is lost (driver reset, GPU process restart):
+
+- `false` (the default): Exact drops the surface and builds a fresh one from its factory under the same canvas id, replaying its configuration and last bind. Right for surfaces that only cache pipelines, buffers and bind groups in `self`. Clear any module-wide (`static`/thread-local) GPU cache here, since those handles die with the device.
+- `true`: the surface keeps its CPU state (a loaded document, the page and scroll, a simulation) and continues in place on the replacement device. Return it only after dropping **every** handle from the lost device (child views, pending work, external caches). exact-pdf drops its painter and uploaded pages, marks itself changed and returns `true`, so the open document and scroll survive.
+
 ## A Contract library on top
 
 Ship a `.contract` exporting components that hide host differences, e.g. exact-glass's `Glass` draws the package's `glass-view` on iOS and web and Exact's own `backdrop-filter` on Android/Linux/Windows:
@@ -103,8 +121,15 @@ Export it in `package.json` (`"./glass": "./glass.contract"`); apps write `use G
 ## Publish
 
 - `package.json`: `name`, `version`, `license`, `repository`, `exports` (`.` → `exact.json`, `./android|apple|web` → their exact.json, `./<lib>` → the .contract), and `files` listing only what ships.
+- **`files` globs ship tests too.** `"rust/**/*.rs"` or `"rust/src/*.rs"` packs `tests.rs`, `*_tests.rs` and `rust/tests/`. Exclude them with negated entries after the glob (checked with npm 11 `npm pack --dry-run`), and only for test modules declared `#[cfg(test)] mod tests;`, which a normal build does not read:
+
+```json
+"files": ["rust/Cargo.toml", "rust/Cargo.lock", "rust/**/*.rs", "!rust/tests/**", "!rust/**/tests.rs", "!rust/**/*_tests.rs"]
+```
+
+  Read `npm pack --dry-run` before every publish: it lists exactly what ships.
 - Tag `v<version>` on the release commit; CHANGELOG entry; screenshots in README.
-- `npm publish --access public` (web auth or passkey; don't use 2FA-bypass tokens). Check with `npm view <name> version`.
+- `npm publish --access public` with web auth or a passkey; don't use 2FA-bypass tokens. With passkey 2FA, `npm publish --access public --auth-type=web` prints an approval URL and waits, and it only does that in a **real terminal**: from an agent's non-interactive shell the link does not appear, so run it under a pty wrapper (on Windows a small ConPTY runner built on `@lydell/node-pty` worked) that logs the output, and read the URL from that log. The URL **expires about 90 s** after it is printed, so start the publish only when the person who approves is ready, and hand them the link at once. A second publish within a few minutes may reuse that web login and need no new approval. Afterwards check `npm view <name> version` and `npm view <name> dist-tags`: a just-published version can take a few minutes to show as `latest` (a placeholder version may show first), so recheck before publishing again.
 - Bump the interface `version` and the implementations' `implements` range together.
 
 ## Done checklist

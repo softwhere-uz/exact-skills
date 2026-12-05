@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: windows-emulator-from-wsl
 expected_outcome: |
-  Build APK in WSL, copy to /mnt/d, use adb.exe with Windows path, ADB env for the script.
+  adb server on Windows, WSL Linux adb as its client via ADB_SERVER_SOCKET, ANDROID_SERIAL set, bun exact.mjs android/test android from WSL; android-ui.mjs for taps and screenshots.

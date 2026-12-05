@@ -13,7 +13,7 @@ Design is judged on pixels from real devices. This skill gets those pixels on ev
 |---|---|---|---|
 | Any machine, quick look | `bun exact.mjs web` | `bun exact.mjs agent web "tap x" "screenshot .exact/a.png"` | Exact `docs/start-here.md` |
 | Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `scripts/android-ui.mjs` (adb + uiautomator), or `bun exact.mjs agent android` | `references/android.md` |
-| Windows-native emulator, code in WSL | build the APK in WSL, install with Windows `adb.exe` | `ADB=/mnt/<drive>/…/adb.exe` + `scripts/android-ui.mjs`. Exact's own `test android` / `agent android` from WSL against this emulator did not work as of 2026-12-05 (screenshot pull fails, app reported exiting; unverified since) | `references/android.md` |
+| Windows-native emulator, code in WSL | `bun exact.mjs android` in WSL, with the **adb server on Windows** and WSL's Linux adb as its client (`ADB_SERVER_SOCKET=tcp:127.0.0.1:<port>`, `ANDROID_SERIAL=emulator-NNNN`) | Exact's `test android` / `verify android` / `agent android` work this way (verified 2026-12-05); a WSL-side adb server drops the emulator ("the app exited"). Or `scripts/android-ui.mjs` | `references/android.md` |
 | Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device` | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
 | iPhone + Linux/WSL, no Mac | `bun exact.mjs ios --device --archive x.ipa --unsigned --development`, sign with rcodesign | `pymobiledevice3` install / launch / screenshot | `references/iphone-linux.md` |
 
@@ -34,12 +34,14 @@ Save as `.exact/shots/<round>/<screen>-<platform>-<scheme>[-state].png`. Exact i
 ## Android in four commands
 
 ```sh
-export ADB=adb                    # WSL + Windows emulator: ADB=/mnt/d/Android/Sdk/platform-tools/adb.exe
+export ADB=adb                    # Windows node (Git Bash/PowerShell): ADB='D:\Android\Sdk\platform-tools\adb.exe', not /d/...
 export ANDROID_SERIAL=emulator-5554
 node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs nodes                  # what is on screen: text, aria-label, bounds
 node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs tap "Filters"          # tap by label/text/testId, at the node's centre
 node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs shot .exact/shots/1/map-android-light.png
 ```
+
+**Swipes:** start a horizontal swipe well inside the screen. One that starts near the left or right edge (within about 120 px on a 1080-px-wide emulator) is Android's back gesture and leaves the screen instead of moving your carousel or row.
 
 Exact exposes `aria-label` as content-description and visible text as text, so taps by label work on every build. A `testId` shows up as resource-id `<package>:id/<testId>` only for clients that ask for view ids (UI Automator's `By.res`, Maestro). Plain `uiautomator dump` may not, so prefer labels in this script.
 
@@ -54,7 +56,7 @@ Exact exposes `aria-label` as content-description and visible text as text, so t
 
 **Before the first screenshot, clear system alerts.** A freshly installed development build often launches *under* a SpringBoard alert ("Finish Setting Up iPhone", a software-update or Apple ID prompt, "Allow … to use your location"), so the first shot shows the alert, not your app. Check the shot; with the XCUITest runner below, ask it for the current `alert` and dismiss it (`accept`/`deny`, or tap its button) before shooting; without it, dismiss it on the phone by hand and relaunch.
 
-Taps inside the app from Linux need an XCUITest runner on the phone. That is the advanced path in `references/iphone-linux.md`. Without it, drive iOS state through the app's own deep links or test builds, and still get screenshots.
+Taps inside the app from Linux need an XCUITest runner on the phone. That is the advanced path in `references/iphone-linux.md` (taps, drags, typing, the app's tree, SpringBoard). Without it, drive iOS state through the app's own deep links or test builds, and still get screenshots. **The runner has no lock between agents:** before starting it, check that no `dvt xcuitest` you didn't start is running (`pgrep -af 'dvt xcuitest'`); if one is, another agent is driving the phone, so wait or ask, and never kill it.
 
 ## Rules
 

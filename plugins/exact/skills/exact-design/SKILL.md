@@ -34,6 +34,7 @@ Rules that keep the platform working for you:
 - **Emphasis is a part, not paint on a control.** Painting a `button` (`background-color`, `border`, `font-size`) turns it into your own box and drops UIButton/Material semantics, ripple and haptic. Use `buttonStyle="filled" | "tinted" | "bordered" | "glass"` or an `exact:content` part (`SummaryCard`, `Badge`, `RowText`, `EmptyState`, `StatBar`, `RingProgress`, `RoundButton`). When the design really needs a brand-shaped control, write `appearance="none"` deliberately and supply the press look (`-exact-press-scale`, `:active`), the haptic, `aria-label` and a 44-pt target yourself.
 - **Never ship a stock-looking Android screen.** If an Android screenshot looks like a Material sample (filled text field with an underline, exposed dropdown, five options wrapping in a segmented control, 80-dp gaps in an inset-grouped list), fix the content: a capsule search row of your own, a value row with a chevron that pushes a picker, chips instead of a wrapped segment, explicit card surfaces instead of a gap-only grouped list. Keep native switches, sliders, date pickers and sheets.
 - **Same surfaces, ladder, pins and copy on both platforms.** Only the mechanics differ: native sheets, back gestures, haptics and fonts.
+- **The Android app bar's title is Material's, not yours.** A route `header` becomes M3's small top app bar: its `background-color` (through the status bar) and `color` are honoured, but the title is always Material's title-large, 22 sp regular. A `font`, `font-weight` or brand typeface on the heading does not reach it. Accept it (it is what every Material app shows), or draw the bar yourself with `navigationBar="none"` on the route (the header stays in the page as written; you then own the back control, and iOS loses its native bar too). Don't fake it with a second heading under the bar.
 
 `references/platform.md` has what each host draws for each tag, the Android Material specifics, and what Android does not draw yet.
 
@@ -122,6 +123,28 @@ Use them by name: `font="type.title2"`, `padding="space.sm space.gutter"`, `bord
 
 Collapse stacked notices into one slot, ordered by priority.
 
+**A first-run screen and tests.** A welcome or onboarding screen that shows until a persisted flag is set covers every screen a test expects, so every test fails at its first step. Seed the flag with a `stored` launch line in each test (each test has its own store); leave it out only in the welcome's own tests:
+
+```contract
+// app.contract
+component App
+  state onboarded = false persist
+  ...
+```
+```contract-test
+// app.test.contract
+test "the map, past the first-run welcome"
+  stored onboarded true
+  expect tree has "map-title"
+
+test "a first launch shows the welcome"
+  expect tree has "welcome-skip"
+  tap "welcome-skip"
+  expect tree has "map-title"
+```
+
+`stored <state> <json>` takes the value as JSON (`stored units "F"`, `stored garage {"cars":[]}`).
+
 ## 6. Layout patterns
 
 - **Map apps:** a full-bleed map (`-exact-safe-area="none"`, pad controls with `var(--exact-safe-area-inset-*)`), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
@@ -133,6 +156,15 @@ Collapse stacked notices into one slot, ordered by priority.
 list virtualized=true estimated-item-height=56 flex=1 min-height=0
   for i in range(40) key=i
     text `Connector ${i + 1}` height=56 padding="0px 16px"
+```
+- **Pinned footer action** ("Plan route", "Save" under a scrolling list or scroll): keep the box that holds it **unfilled and holding only controls** (buttons, fields, a tablist). The list then runs under it, blurred as iOS does. A `background-color`, a caption or an image in that box draws `lower-list-beside-fixed` and on iOS the rows stop at it in a hard line. Put the reason a button is disabled in the button's own words, or the caption in a section `footer` inside the list; or make the bar `row role="toolbar" toolbarPlacement="bottom"` (UIKit's toolbar on iOS).
+
+```contract
+list flex=1 min-height=0
+  ...
+column padding="space.sm space.gutter"
+  button press=plan buttonStyle="filled" disabled=(not ready)
+    text (ready ? "Plan route" : "Choose a destination")
 ```
 - **Floating controls:** `position="absolute"` with safe-area `calc()`, 12 from the edges, 8 apart, 44-pt targets.
 - **Wide windows:** a centred column `max-width="26.25rem"`, or list and detail with `navigationSplit="split"`.
@@ -151,6 +183,14 @@ list virtualized=true estimated-item-height=56 flex=1 min-height=0
 Identical white cards with the same soft shadow · everything at body size · accent on every value and link · grey text on colour · a header that repeats the row label · uppercase eyebrow labels on every section · cards in cards · a gradient or glass on everything · emoji or characters (★ ▦ ☏) as icons (use `symbol:` roles) · one glyph with five meanings · a centred spinner with "Loading…" · 9 floating controls on a map · a "Live" pill when nothing is wrong · Android lavender pills from dynamic colour · arrows appended to button labels.
 
 Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no logical `padding-inline/block`; `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
+
+Three layout lints you will meet in designed screens:
+
+| Id | Severity | Means | Fix |
+|---|---|---|---|
+| `lower-header-item` | error, in apps that ship iOS | Something in a route's `header` has no place in the iOS navigation bar: a filled chip or box, a styled or rotated symbol in a button, a `select`. The bar holds buttons/links of a symbol and/or text, a badge, a `role="status"` readout, one search field, one tablist, and the title's heading, subtitle and avatar | Make it one of those, or move it below the `header` into the content (a designed card header is a `column`, section 6), or `navigationBar="none"` on the route to draw the bar yourself |
+| `lower-list-beside-fixed` | warning | A box pinned above or below the route's scrolling list holds more than controls (a text, an image or a fill), so on iOS the rows stop at it in a hard line | Keep it unfilled and controls-only, or put what it says in the list (a section `header`/`footer`, the first row); see "Pinned footer action" |
+| `lower-collection-template` | error | A virtualized list holds more than one direct keyed `for`, or a `for` whose row is not one element | One keyed `for` per virtualized list, its row one flow root (wrap in a `column`); merge the arrays or use a second list |
 
 ## 9. Done checklist
 

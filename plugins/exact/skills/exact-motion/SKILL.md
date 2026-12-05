@@ -75,6 +75,8 @@ From Apple-style `response` (s) and `dampingRatio`: `stiffness = (2π / response
 | Button / card / row you designed | `-exact-press-scale=0.97` (never below 0.95) with `transition="scale 120ms ease-out"`, or `:active` background change for list rows |
 | Native control (`buttonStyle`), unstyled row | nothing: the platform's highlight / Material ripple |
 | Icon button | `-exact-press-opacity=0.7` or scale 0.92 on the glyph box |
+| Button that only opens a menu (`popovertarget` → `role="menu"`) | none you can draw on iOS: UIKit's pull-down button covers it and takes the touch, so `:active` never fires. The menu springing open from it is the feedback; give the row a static chooser glyph |
+| Slider (`input type="range"`) | the platform's; its `input` action gets a **number** (`action setPct(v: number)`), so follow it with a `tabular-nums` readout, not a separate animation |
 
 Never enter from `scale=0`. Start at 0.95 with opacity 0.
 

@@ -53,6 +53,8 @@ If a skill named here is missing from the Skill tool's list, the plugin was prob
 | `animation-timeline: scroll()` (CSS colon form) | the attribute form `animation-timeline="--name"` / `"view()"` |
 | `symbol:car`, `symbol:bolt` (invented roles) | a listed role (`contract vocab symbol`), `symbol:sf/car.fill` (Apple only), or an app.forma `icons` token with `sf` + `svg` |
 | `symbol:sf/bookmark.fill` when a role exists | `symbol:bookmark-fill` (`lower-symbol-alias` warns) |
+| a chip, filled box or rotated glyph in a route `header` (`lower-header-item`, iOS apps) | only bar items there (symbol/text buttons, a badge, a `role="status"` readout); the rest below the `header` (`exact-design` §8) |
+| a filled or captioned box pinned beside the scrolling list (`lower-list-beside-fixed` warns) | an unfilled box of controls, or the text in a section `footer` (`exact-design` §6) |
 
 ## Where things are
 

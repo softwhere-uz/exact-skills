@@ -15,7 +15,9 @@ grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th
 
 Run each variant 3 times and report the median. Use the same device, the same data and the same steps. An idle measurement (no input for 5 s) catches loops that animate when nothing should.
 
-From WSL against a Windows emulator, use the Windows `adb.exe` for every step.
+From WSL against a Windows emulator, use the Windows `adb.exe` for every step, or WSL's adb as a client of an adb server on Windows (`exact-device-loop`, `references/android.md`).
+
+**A quiet host, or the numbers mean nothing.** An emulator shares the host's CPU. While builds (cargo, Gradle, another agent's emulator) load it, frame times and janky % swing widely and say nothing about the app. Measure with the host idle (check the load first, e.g. `uptime` in WSL or Task Manager on Windows), keep before/after runs under the same load, or measure on a real phone.
 
 ## Native map views (SurfaceView) are not in gfxinfo
 

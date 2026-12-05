@@ -12,7 +12,7 @@ Check against your Exact checkout with `contract vocab <tag>`. Hosts move fast.
 | `buttonStyle="plain"` / `"borderless"` | plain | `TextButton` |
 | `buttonStyle="glass"` / `"prominent-glass"` | iOS 26 Liquid Glass | tint + blur approximation |
 | icon-only `button` | system size | 40-dp `IconButton` (48-dp target) |
-| route `header` with one heading | `UINavigationBar` (large title at `aria-level=1`) | M3 small `TopAppBar`, 64 dp |
+| route `header` with one heading | `UINavigationBar` (large title at `aria-level=1`) | M3 small `TopAppBar`, 64 dp; the header's `background-color` and `color` apply, the title is fixed at title-large (22 sp regular) whatever font or weight the heading writes |
 | `row role="tablist"` / `routes … tab` | `UITabBar` (floating glass on 26) | M3 `NavigationBar`, 80 dp, pill indicator |
 | `list appearance="auto" listStyle="inset-grouped"` | collection-view list (Settings look) | M3 list items, no card grounds |
 | `input type="checkbox" switch` | `UISwitch` | M3 switch |
@@ -24,6 +24,10 @@ Check against your Exact checkout with `contract vocab <tag>`. Hosts move fast.
 | `popover="auto" role="menu"` | `UIMenu` | M3 dropdown menu |
 
 Unstyled pressables get the real Material ripple on Android (450 ms spread, 375 ms fade). Writing your own press look (`:active`, `-exact-press-*`) replaces it on that node.
+
+A `button` whose only job is to open a `role="menu"` popover (`popovertarget`) is covered on iOS by UIKit's own pull-down button, which takes the touch: its `:active` look never shows. The menu opening from it is the feedback; give the row a static affordance (its value in `text.secondary` and `image "symbol:chooser"`) rather than a press state.
+
+An `input type="range"` is the platform slider (`UISlider` on iOS); its `input`/`change` action receives the new value as a **number** (`action setPct(v: number)`).
 
 ## Android, to avoid the "stock sample" look
 

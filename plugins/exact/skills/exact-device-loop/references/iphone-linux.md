@@ -68,4 +68,19 @@ Requirements discovered the hard way:
 - A phone runner only dials out upstream. Give it a listen mode on the phone's loopback and reach it through `pymobiledevice3 usbmux forward <local> <device>`, so no LAN or firewall rule is involved.
 - The runner then answers `tree` (frames and labels of the app and SpringBoard), `tap x y` in portrait points, `alert` / `accept` for system prompts, and `screenshot`.
 
+**Talking to the runner.** It speaks JSON lines on its socket. A session opens with `{"token":T,"app":"<bundle id>"}` (the token it was launched with); the runner ends after ten idle minutes or `{"op":"quit"}`, and it never launches or terminates the app. The ops, from the header of `host/apple/touches.swift` (read the header of the copy you built: it is the reference):
+
+| Op | Does |
+|---|---|
+| `{"op":"tap","point":[x,y]}` | a tap at a point in the app's scene, in points; `"double":true` for a double tap; `"screen"` with 2–5 points is a multi-finger tap (four fingers open the dev menu); `{"op":"tap","back":true}` finds and taps UIKit's Back button |
+| `{"op":"drag","point":[x,y],"to":[x,y],"press":s,"velocity":v,"hold":s}` | one whole gesture: press for `press` seconds, one straight move at `v` points a second, hold, lift. `to` equal to `point` is a still long press of `press + hold`. Sheet drags, swipes and pull-to-refresh go through this |
+| `{"op":"tree","max":n}` | the app's accessibility hierarchy (type, identifier, label, value, frame in points, enabled, selected, focus) |
+| `{"op":"type","text":s}` | key presses into whatever has focus, at most 500 characters |
+| `{"op":"springboard","action":"home"\|"lock"\|"tap"\|"hold"\|"swipe"\|"tree"\|"find", …}` | SpringBoard: Home, lock, taps and swipes outside the app, its tree, an element by exact `label` |
+| `{"op":"foreground"}`, `{"op":"orientation","to":"landscapeLeft"}`, `{"op":"screen"}` | app state, rotate the device, display sizes and orientation |
+
+Each gesture answers `{"done":true,"injected":{…}}`. Current Exact main also has a `fingers` op that this list predates.
+
+**No lock between agents.** One phone runs one runner session at a time and nothing stops a second agent from starting another or driving over yours. Before starting it, check for a `dvt xcuitest` process you did not start (`pgrep -af 'dvt xcuitest'`, and the usbmux forward to its port). If there is one, someone else is driving the phone: wait or ask, and don't kill it. Keep your session short and stop your runner and forward when done.
+
 Until this lands upstream in Exact, treat it as optional. Screenshots alone (section 3) already support the design loop, and Android covers interactive checks.
