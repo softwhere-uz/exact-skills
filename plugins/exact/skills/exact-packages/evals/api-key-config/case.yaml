@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: api-key-config
+expected_outcome: |
+  config block with type env, required release, missing code; app.json packages env reference; read via context.config.

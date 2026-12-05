@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: designed-states
+expected_outcome: |
+  Uses pending()/failed()/length==0 branches, skeleton rows, EmptyState with a next-step button, a retry using refresh.

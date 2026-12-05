@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "exact-skills",
+  "description": "Agent skills for apps built with Expo Exact (the Contract language): premium native design, motion, polish review, device screenshots, performance and native packages.",
+  "owner": {
+    "name": "softwhere.uz",
+    "email": "kamuranbek1998@gmail.com",
+    "url": "https://github.com/softwhere-uz"
+  },
+  "plugins": [
+    {
+      "name": "exact",
+      "source": "./plugins/exact",
+      "description": "Skills for Expo Exact apps: design with app.forma tokens, motion in Contract syntax, screenshot-driven polish review, iPhone and Android device loops (including iPhone from Linux/WSL), frame-budget performance, and writing native packages.",
+      "version": "0.1.0",
+      "author": { "name": "softwhere.uz" },
+      "homepage": "https://github.com/softwhere-uz/exact-skills",
+      "repository": "https://github.com/softwhere-uz/exact-skills",
+      "license": "MIT",
+      "keywords": ["exact", "expo-exact", "contract", "forma", "design", "motion", "ios", "android", "mobile", "skills"],
+      "category": "development"
+    }
+  ]
+}

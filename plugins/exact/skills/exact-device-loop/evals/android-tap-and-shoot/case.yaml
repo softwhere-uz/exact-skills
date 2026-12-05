@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: android-tap-and-shoot
+expected_outcome: |
+  Uses adb uiautomator tree to tap by label (or android-ui.mjs), screencap, uimode night, consistent naming under .exact/shots.

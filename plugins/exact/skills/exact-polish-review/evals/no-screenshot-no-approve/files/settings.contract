@@ -1,0 +1,11 @@
+component Settings
+  state theme = "system"
+  view
+    list appearance="auto" listStyle="inset-grouped"
+      section
+        header
+          text "Language"
+        row
+          text "Language"
+          select value="en"
+            option "English" value="en"

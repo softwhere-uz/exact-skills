@@ -1,0 +1,14 @@
+{
+  "name": "exact",
+  "version": "0.1.0",
+  "description": "Skills for Expo Exact apps (Contract language): premium native design with app.forma tokens, motion, polish review on real screenshots, iPhone/Android device loops, performance and native packages.",
+  "author": {
+    "name": "softwhere.uz",
+    "email": "kamuranbek1998@gmail.com",
+    "url": "https://github.com/softwhere-uz"
+  },
+  "homepage": "https://github.com/softwhere-uz/exact-skills",
+  "repository": "https://github.com/softwhere-uz/exact-skills",
+  "license": "MIT",
+  "keywords": ["exact", "expo-exact", "contract", "forma", "design", "motion", "ios", "android"]
+}

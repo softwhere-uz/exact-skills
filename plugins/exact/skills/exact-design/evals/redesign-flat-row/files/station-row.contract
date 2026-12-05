@@ -1,0 +1,22 @@
+// station-row.contract: the current station row (looks flat)
+shape Station
+  id: string
+  name: string
+  operator: string
+  free: number
+  total: number
+  kw: number
+  km: number
+
+component StationRow
+  props
+    s: Station
+    open: action
+  view
+    row press=open gap=8 padding=12 background-color="#FFFFFF"
+      column flex=1
+        text s.name font-size=17
+        text s.operator font-size=15 color="#888888"
+        text (s.free > 0 ? "Available" : "Busy") font-size=15 color="#0A8754"
+      text `${s.kw} kW` font-size=12
+      image "symbol:forward-chevron"

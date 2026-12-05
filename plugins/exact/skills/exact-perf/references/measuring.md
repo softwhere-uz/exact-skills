@@ -1,0 +1,66 @@
+# Measuring frame time on Exact apps
+
+## A repeatable Android scenario
+
+```sh
+PKG=com.example.app
+adb shell pm clear $PKG                                   # Exact restores the last screen otherwise
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 8                                                   # let data land
+adb shell dumpsys gfxinfo $PKG reset
+for i in 1 2 3 4 5; do adb shell input swipe 300 1200 800 700 400; adb shell input swipe 800 700 300 1200 400; done
+adb shell dumpsys gfxinfo $PKG > gfx.txt
+grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Slow" gfx.txt
+```
+
+Run each variant 3 times and report the median. Use the same device, the same data and the same steps. An idle measurement (no input for 5 s) catches loops that animate when nothing should.
+
+From WSL against a Windows emulator, use the Windows `adb.exe` for every step.
+
+## Perfetto
+
+```sh
+adb shell perfetto -o /data/misc/perfetto-traces/t.pftrace -t 10s sched freq gfx view
+adb pull /data/misc/perfetto-traces/t.pftrace
+```
+
+Open in https://ui.perfetto.dev or query with `trace_processor`:
+
+```sql
+-- per-thread running time in the app
+SELECT t.name AS thread, ROUND(SUM(s.dur) / 1e6) AS run_ms
+FROM sched s JOIN thread t USING (utid) JOIN process p USING (upid)
+WHERE p.name LIKE 'com.example%' GROUP BY t.name ORDER BY run_ms DESC LIMIT 12;
+
+-- what each frame spends its time on (RenderThread)
+SELECT d.name, COUNT(*) AS n, ROUND(SUM(d.dur) / 1e6) AS ms, ROUND(MAX(d.dur) / 1e6, 1) AS max_ms
+FROM slice sl JOIN thread_track tt ON sl.track_id = tt.id JOIN thread t USING (utid) JOIN process p USING (upid),
+  descendant_slice(sl.id) d
+WHERE p.name LIKE 'com.example%' AND sl.name LIKE 'DrawFrames%'
+GROUP BY d.name ORDER BY ms DESC LIMIT 25;
+
+-- new GPU textures per frame (a backdrop rebuilding layers shows up here)
+SELECT ROUND(AVG(n)) AS avg_per_frame, MAX(n) AS max_per_frame FROM (
+  SELECT (SELECT COUNT(*) FROM descendant_slice(sl.id) d WHERE d.name LIKE 'glGenTextures%') AS n
+  FROM slice sl JOIN thread_track tt ON sl.track_id = tt.id JOIN thread t USING (utid) JOIN process p USING (upid)
+  WHERE p.name LIKE 'com.example%' AND sl.name LIKE 'DrawFrames%');
+```
+
+Look for: `DrawFrames` over the budget, textures or layers created every frame (a backdrop rebuilding layers), long `flush layers`, and main-thread `Choreographer#doFrame` time. These queries were used to find the 2^n−1 backdrop bug.
+
+## iOS
+
+- `bun exact.mjs verify ios`: plays real touches on a long list once per build and prints `scrolling: like UIKit` or what a person would notice, with UIKit's value and the cause.
+- Feel probe on a release build: `bun <exact>/host/apple/feel/probe.mjs --udid <udid> --app <bundle id> --steps '<step>;measure <step>'` reports main-thread time, late frames and whose they were.
+- `perf frames live <ms>` in a `--live` drive observes display-link callbacks without moving the clock.
+- Instruments Time Profiler (on a Mac) reads the same way: under `ExactWindow.sendEvent`, check whether it is a push, the keyboard or your work.
+
+## Reading results
+
+| Janky % (Android, interaction) | Read as |
+|---|---|
+| < 5% | smooth |
+| 5–15% | noticeable on a slow phone; look for one cause |
+| > 25% | broken: usually blur stacking, a per-frame round trip or an idle loop |
+
+Emulator numbers run high in absolute terms. Compare variants rather than trusting a single figure, and confirm on hardware.

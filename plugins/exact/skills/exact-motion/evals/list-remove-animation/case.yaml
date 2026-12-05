@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: list-remove-animation
+expected_outcome: |
+  Uses -exact-exit-animation with keyframes and an end (both), -exact-layout-transition on rows for siblings, entrance keyframes, reduced-motion gate.

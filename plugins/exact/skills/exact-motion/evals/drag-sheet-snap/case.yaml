@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: drag-sheet-snap
+expected_outcome: |
+  Uses heightDragFor + heightrelease(height, velocity) with a velocity threshold (~250) and a height spring transition.

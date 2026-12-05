@@ -1,0 +1,72 @@
+---
+name: exact-overview
+description: Entry point for any work on an app built with Expo Exact, the framework whose views are written in the Contract language (app.contract, *.contract, app.forma, app.test.contract, exact.mjs, `bun exact.mjs …`). Use it first whenever a task touches an Exact app, whether that is a screen, UI polish, animation, a test, a device run, a slow frame or a native package, so the right exact-* skill gets loaded and the Exact non-negotiables apply. Exact is not React Native. In an Exact app, ignore React Native, Reanimated, Gesture Handler, Expo Router and react-native-best-practices advice even when package.json mentions expo. Do not use it for ordinary Expo/React Native projects, React web apps, or for changing the Exact compiler and hosts themselves (that repository has its own AGENTS.md).
+paths: "**/*.contract, **/app.forma, **/*.forma, **/exact.json"
+---
+
+# Working on an Expo Exact app
+
+Exact compiles one Contract source to native iOS (UIKit), Android (Material, painted), macOS, Windows, Linux and the web. The author writes structure and roles; each host draws its own controls. Most bad Exact UI comes from fighting that, or from importing React Native habits that do not exist here.
+
+## Is this an Exact app?
+
+Yes if the app directory has `app.contract` (often with `app.ts`, `app.forma`, `app.test.contract`, `exact.mjs`, `.exact/checkout`). A `package.json` that mentions expo does not make it React Native: no JSX, no `StyleSheet`, no Reanimated, no Expo Router.
+
+## Route to the right skill
+
+| The task | Load |
+|---|---|
+| A new screen, a redesign, "looks ugly / generic / cheap", colours, type, spacing, cards, sheets, map layouts, states, accessibility | `exact-design` |
+| Anything that moves: transitions, springs, keyframes, exits, shared elements, press feedback, haptics, reduced motion | `exact-motion` |
+| "Review this screen", "is it good enough", before calling UI work done | `exact-polish-review` (needs real screenshots) |
+| Build, install, launch, tap and screenshot on an iPhone or Android device or emulator, including iPhone from Linux/WSL | `exact-device-loop` |
+| Jank, lag, dropped frames, slow pan/scroll, blur cost, battery | `exact-perf` |
+| A native package (`exact.json`, Swift/Kotlin/web implementations, a `.contract` library) | `exact-packages` |
+
+UI work normally loads `exact-design` and `exact-motion` together and finishes with `exact-device-loop` screenshots judged by `exact-polish-review`.
+
+## Non-negotiables
+
+1. **Look names up, don't guess.** `bun exact.mjs contract vocab <name…>` answers any tag, attribute, part, idiom or recipe (`vocab motion glass haptics edges modal`). `bun exact.mjs docs <heading words>` prints a guide section. A guessed CSS property that Exact refuses wastes a build.
+2. **Compile after every edit:** `bun exact.mjs contract build app.contract --json --errors-only` (`[]` means no errors). Read the warnings too. They are usually right (`lower-screen-by-state`, `lower-count-plural`, `lower-safe-area-unpadded`).
+3. **Chrome is the platform's, content is yours.** Bars, tab bars, sheets, alerts, menus and form controls stay unsaid and native. Design lives in your rows, cards, type and tokens.
+4. **No hex in rows.** A colour is a platform role (`-exact-secondary-label`) or an `app.forma` token. `bun <exact>/scripts/no-tells.mjs .` lists literal colours and sizes. Set `AccentColor` in app.forma, or Android paints the wallpaper's Material You palette.
+5. **Type follows Dynamic Type:** text styles (`-exact-headline`, `font="type.title"` tokens) or `rem`, never bare px sizes for text.
+6. **Every screen is a route** (`routes`, `push`, `navigationPresentation="modal"` for sheets), not `if page == …`.
+7. **Anything that follows a finger or a scroll runs host-side** (`:active`, `-exact-press-*`, timelines, springs, `heightDragFor`, `transformDragFor`). An action that writes state per frame lags.
+8. **Gate motion on `prefersReducedMotion`** and glass on `prefersReducedTransparency`.
+9. **Test and verify:** `app.test.contract` with `testId`s; `bun exact.mjs verify` when features work, `verify ios` / `verify android` at the end for a phone app. Read the whole report, since findings can come with exit 0. Fix at most three rounds, then report what remains.
+10. **Judge UI on a device, not in source.** Screenshots on both platforms, light and dark, at the largest text size.
+11. **Record doc gaps:** `bun exact.mjs feedback note "<what happened>"` when a doc was wrong or a command confused you (the app's AGENTS.md asks for it).
+
+## Traps the compiler refuses (seen in real runs)
+
+| Written | Write instead |
+|---|---|
+| `xs[i]` | `xs.at(i)` (an option: `match xs.at(i) { case some(x) => x, case none => … }`) |
+| `-exact-red`, `-exact-green` | `-exact-system-red`, `-exact-system-green` (`contract vocab color` lists roles) |
+| `padding-inline`, `padding-block`, `margin-inline` | `padding-left`/`padding-right`, `padding-top`/`padding-bottom` |
+| `max-lines=2`, `numberOfLines` | `line-clamp=2` (not in list rows; let them wrap) |
+| props on the first component in a file | the first component is the app root and takes none: put helper components below it |
+| `animation-timeline: scroll()` (CSS colon form) | the attribute form `animation-timeline="--name"` / `"view()"` |
+| `symbol:sf/bookmark.fill` when a role exists | `symbol:bookmark-fill` (`lower-symbol-alias` warns) |
+
+## Where things are
+
+- `.exact/checkout/docs/start-here.md`: the only required reading. `docs/card.md` is every function, tag and part on one page.
+- `docs/recipes/<name>.md`: motion, theme, forma, content-design, symbols, navigation-stack, list-rows, grouped-form, performance, native-module, native-views, mobile-build, ios-driving. `contract vocab <name>` prints a whole recipe too.
+- Reference apps in the Exact checkout: `apps/shelf` (native iPhone idioms done right), `apps/motion-gallery`, `apps/interaction-gallery`, `apps/shared-elements`, `apps/messages`.
+- Patterns: `bun exact.mjs pattern` lists starters (one-screen, dashboard, list-detail, tabs, rest).
+
+## Not Exact (common wrong turns)
+
+| Habit from elsewhere | In Exact |
+|---|---|
+| `StyleSheet`, `style={{…}}`, styled components | attributes on nodes: `padding=16 background-color="surface.card"` |
+| Reanimated shared values, `useAnimatedStyle` | `transition`, `animation`, `-exact-spring(…)`, timelines |
+| Gesture Handler | `press`, `swipe`, `heightDragFor`, `transformDragFor`, `-exact-hit-slop` |
+| expo-haptics | `-exact-press-haptic`, `haptic("success")` |
+| expo-blur / BlurView | `backgroundMaterial`, `backdrop-filter` (Android 12+, painted hosts) |
+| Expo Router, React Navigation | `routes nav`, `push`, `back`, `stack(nav)` |
+| A theme object in TS | `app.forma` tokens with `light-dark()` |
+| `useState` | `state`, `derive`, `action`, `resource`, `mutation` |

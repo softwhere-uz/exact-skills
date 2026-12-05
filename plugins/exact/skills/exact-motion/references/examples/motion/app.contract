@@ -1,0 +1,73 @@
+keyframes rise
+  from opacity=0 translate="0px 8px"
+keyframes leave
+  to opacity=0 scale=0.96 animation-timing-function="ease-in"
+keyframes pop
+  from opacity=0 scale=0.95
+keyframes sweep
+  from translate="-100% 0px"
+  to translate="100% 0px"
+
+shape Media
+  prefersReducedMotion: bool
+
+component App
+  resource media = exactViewport() as shape Media
+  derive still = media.prefersReducedMotion
+  state items = ["Kick", "Snare", "Hat"]
+  state open = false
+  state selected = ""
+  state count = 1242
+  state saved = false
+  action toggle
+    open = not open
+  action remove(name: string)
+    items = items.filter(i => i != name)
+  action select(id: string)
+    selected = id
+    haptic("selection")
+  action save
+    saved = true
+    haptic("success")
+  action more
+    count = count + 17
+  view
+    column padding=16 gap=12
+      // Press: scale + haptic at touch-down, no round trip.
+      row press=toggle padding=12 border-radius=14 background-color="-exact-secondary-background"
+        -exact-press-scale=(still ? 1 : 0.97) -exact-press-haptic="impact-light"
+        transition=(still ? "none" : "scale 120ms ease-out") -exact-hit-slop="4px 0px" testId="toggle"
+        text "Details" flex=1
+        image "symbol:forward-chevron" aria-hidden=true rotate=(open ? "90deg" : "0deg")
+          transition=(still ? "none" : "rotate 180ms ease-out")
+      // :active block for colour press feedback.
+      row press=save padding=12 border-radius=14 background-color="-exact-secondary-background" testId="save"
+        :active
+          background-color="-exact-tertiary-fill"
+        text (saved ? "Saved" : "Save")
+      // Disclosure: height animates via layout transition; content fades.
+      column height=(open ? "auto" : "0px") overflow="hidden" inert=(not open)
+        -exact-layout-transition=(still ? "none" : "320ms ease")
+        text "Shown" opacity=(open ? 1 : 0) transition=(still ? "none" : "opacity 200ms ease")
+      // Selection pop with a spring (transition timing only).
+      row gap=8
+        for id in ["a", "b", "c"] key=id
+          box press=select(id) width=44 height=44 border-radius=22 testId=`chip-${id}`
+            background-color=(selected == id ? "AccentColor" : "-exact-secondary-fill")
+            scale=(selected == id ? 1.15 : 1)
+            transition=(still ? "none" : "scale -exact-spring(439, 34, 1), background-color 160ms ease-out")
+      // Rolling digits for a value that changes in place.
+      button press=more testId="more"
+        text `Show ${count} ${count == 1 ? "station" : "stations"}` font-variant-numeric="tabular-nums" -exact-content-transition="numeric"
+      // List rows: staggered entrance, exit animation, siblings slide.
+      for name, i in items key=name
+        row gap=8 animation=(still ? "none" : `rise 300ms ${i * 50}ms both`)
+          -exact-layout-transition=(still ? "none" : "320ms ease")
+          -exact-exit-animation=(still ? "none" : "leave 200ms ease-in both")
+          text name flex=1
+          button press=remove(name) testId=`remove-${name}`
+            text "Remove"
+      // Shimmer skeleton: a pure CSS loop, no engine frames.
+      box height=16 border-radius=8 overflow="hidden" background-color="-exact-secondary-fill"
+        box width=24 height=16 background-image="linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)"
+          animation=(still ? "none" : "sweep 1200ms linear infinite")

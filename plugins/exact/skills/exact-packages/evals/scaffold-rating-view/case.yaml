@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: scaffold-rating-view
+expected_outcome: |
+  exact.json interface with views/props/events, android/apple/web implementation exact.json + sources, package.json exports, README.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: blurred-pills-map
+expected_outcome: |
+  Identifies stacked backdrop blur 2^n-1 (or per-frame full blur) on painted Android host, keep one blur, dense tints elsewhere, measure gfxinfo reset/janky/percentiles.

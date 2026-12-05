@@ -1,0 +1,77 @@
+use EmptyState, Badge from "exact:content"
+
+routes nav
+  nearby "/"
+
+shape Station
+  id: string
+  name: string
+  operator: string
+  free: number
+  total: number
+  kw: number
+  km: number
+
+shape Media
+  prefersReducedMotion: bool
+
+component App
+  resource media = exactViewport() as shape Media
+  resource stations = loadStations() as shape Station[] else empty()
+  derive still = media.prefersReducedMotion
+  state selected = ""
+  action pick(id: string)
+    selected = id
+  action retry
+    refresh stations
+  action back
+    nav = back(nav)
+  view
+    main navigationKey=`${top(nav).id}` width="100%" height="100%"
+      for e in stack(nav) key=e.id
+        if e.name == "nearby"
+          column navigationKey=`${e.id}` navigationScroll="results" position="absolute" inset=0
+            display="flex" flex-direction="column" background-color="surface.page" color="text.primary"
+            header padding="8px 16px"
+              text "Nearby" role="heading" aria-level=1
+            scroll id="results" flex=1 min-height=0
+              column padding="space.sm space.gutter space.xl space.gutter" gap="space.md"
+                if pending(stations)
+                  for i in range(4) key=i
+                    row height=72 border-radius="radius.lg" background-color="fill.control" aria-hidden=true
+                else
+                  if failed(stations)
+                    EmptyState(symbol="symbol:alert", title="Couldn't load chargers", message="Check the connection and try again.")
+                    button press=retry buttonStyle="filled" testId="retry"
+                      text "Try again"
+                  else
+                    if stations.length == 0
+                      EmptyState(symbol="symbol:location", title="No chargers nearby", message="Zoom out or clear a filter.")
+                    for s in stations key=s.id
+                      row press=pick(s.id) gap="space.md" align-items="center" padding="space.md"
+                        background-color="surface.card" border-radius="radius.lg"
+                        -exact-press-scale=(still ? 1 : 0.97) -exact-press-haptic="selection"
+                        transition=(still ? "none" : "scale duration.press easing.out") testId=`row-${s.id}`
+                        column flex=1 min-width=0 gap="space.xs"
+                          text s.name font="type.headline" white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+                          row gap="space.sm" align-items="center"
+                            Badge(label=`${s.free}/${s.total} free`, tint=some(s.free > 0 ? "status.ok" : "status.bad"))
+                            text `${s.kw} kW · ${s.operator}` font="type.sub" color="text.secondary"
+                        column align-items="flex-end" gap=2
+                          text `${s.km.toFixed(1)} km` font="type.headline" font-variant-numeric="tabular-nums"
+                          text "drive" font="type.caption" color="text.secondary"
+                // Metric strip: values as heroes, labels quiet, hairline dividers.
+                row background-color="surface.card" border-radius="radius.lg" padding="space.md 0px"
+                  column flex=1 align-items="center" gap=2
+                    text "120" font="type.metric" font-variant-numeric="tabular-nums"
+                    text "Max kW" font="type.caption" color="text.secondary"
+                  box width=1 align-self="stretch" background-color="line.hairline"
+                  column flex=1 align-items="center" gap=2
+                    text "32" font="type.metric" font-variant-numeric="tabular-nums"
+                    text "¢ per kWh" font="type.caption" color="text.secondary"
+                // Floating, elevated card.
+                column background-color="surface.raised" border-radius="radius.lg" padding="space.gutter"
+                  box-shadow="elevation.float" gap="space.sm"
+                  text "Station" font="type.title2"
+                  button buttonStyle="filled" testId="navigate"
+                    text "Navigate · 6 min"

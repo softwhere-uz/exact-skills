@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-sheet-android
+expected_outcome: |
+  A review in the template: P0–P3 table with measured evidence, scores, verdict; iOS marked inconclusive (only Android shot).
+context:
+  scaffold_script: place-files.sh

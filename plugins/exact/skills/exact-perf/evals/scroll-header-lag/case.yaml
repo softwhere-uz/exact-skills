@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: scroll-header-lag
+expected_outcome: |
+  Replace with scroll-timeline / animation-timeline driven keyframes; no state writes per frame.

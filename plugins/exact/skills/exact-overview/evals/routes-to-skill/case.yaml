@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: routes-to-skill
+expected_outcome: |
+  Routes to performance guidance: blames stacked backdrop-filter blur on Android, recommends one blur + tints, measuring with gfxinfo.

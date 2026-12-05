@@ -1,0 +1,70 @@
+---
+name: exact-device-loop
+description: Build, install, launch, drive and screenshot an Expo Exact app on real devices and emulators, then iterate the design on real screenshots. Covers Android emulators and phones over adb (uiautomator tree, tap by label or testId frame, screencap, the Windows-native emulator from WSL), iPhone from macOS with `bun exact.mjs agent ios`, and iPhone from Linux/WSL with no Mac (xtool provisioning, rcodesign signing, pymobiledevice3 install/launch/screenshot). Use it whenever someone wants to see, run, test, screenshot or click through an Exact app on a phone, simulator or emulator, check a UI change on device, collect screenshots for a design review, or asks "how does it look on Android / iPhone". Do not use it for React Native/Expo Go apps, web-only checks (use `bun exact.mjs agent web`) or store release submission.
+---
+
+# The device loop: build → run → drive → screenshot → judge → fix
+
+Design is judged on pixels from real devices. This skill gets those pixels on every platform you can reach, the same way each round, so `exact-polish-review` can compare rounds.
+
+## Pick the route
+
+| You have | Build | Drive and screenshot | Reference |
+|---|---|---|---|
+| Any machine, quick look | `bun exact.mjs web` | `bun exact.mjs agent web "tap x" "screenshot .exact/a.png"` | Exact `docs/start-here.md` |
+| Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `scripts/android-ui.mjs` (adb + uiautomator), or `bun exact.mjs agent android` | `references/android.md` |
+| Windows-native emulator, code in WSL | build the APK in WSL, install with Windows `adb.exe` | `ADB=/mnt/<drive>/…/adb.exe` + `scripts/android-ui.mjs` | `references/android.md` |
+| Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device` | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
+| iPhone + Linux/WSL, no Mac | `bun exact.mjs ios --device --archive x.ipa --unsigned --development`, sign with rcodesign | `pymobiledevice3` install / launch / screenshot | `references/iphone-linux.md` |
+
+Run long native builds in the background and wait for completion instead of polling. A first iOS build takes 10–20 minutes, later ones about 1–2.
+
+## The screenshot set (same every round)
+
+For each screen you changed, in this order:
+
+1. Reach it from launch with recorded steps (taps by label or `testId`), so the next round lands on the same screen.
+2. Shoot light, then dark (Android: `adb shell cmd uimode night yes|no`; iOS: Settings or `prefer prefers-color-scheme dark` in an agent drive).
+3. Shoot every designed state you can reach (empty, error, loading via a slow or failed source in a test drive).
+4. One shot at the largest text size (Android: `adb shell settings put system font_scale 1.3`, restore `1.0`; iOS: `verify ios` covers it, or Settings → Accessibility).
+5. If motion changed: a pressed shot (`tap x down` / `screenshot` / `tap up` in agent drives) or a screen recording (`adb shell screenrecord`).
+
+Save as `.exact/shots/<round>/<screen>-<platform>-<scheme>[-state].png`. Exact ignores `.exact/`, so shots never make a build stale. Then hand the set to `exact-polish-review`.
+
+## Android in four commands
+
+```sh
+export ADB=adb                    # WSL + Windows emulator: ADB=/mnt/d/Android/Sdk/platform-tools/adb.exe
+export ANDROID_SERIAL=emulator-5554
+node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs nodes                  # what is on screen: text, aria-label, bounds
+node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs tap "Filters"          # tap by label/text/testId, at the node's centre
+node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs shot .exact/shots/1/map-android-light.png
+```
+
+Exact exposes `aria-label` as content-description and visible text as text, so taps by label work on every build. A `testId` shows up as resource-id `<package>:id/<testId>` only for clients that ask for view ids (UI Automator's `By.res`, Maestro). Plain `uiautomator dump` may not, so prefer labels in this script.
+
+**Fast design iteration on Android:** run `bun exact.mjs web`, then `bun exact.mjs android --run --url http://127.0.0.1:<port>/`. Contract and `app.ts` edits reach the running app without rebuilding the APK. Rebuild only for manifest, asset, package or native changes.
+
+## iPhone from Linux/WSL (summary)
+
+1. usbmux: on Windows keep the **Apple Devices** app running and `export USBMUXD_SOCKET_ADDRESS=127.0.0.1:27015` in WSL (mirrored networking). On Linux, run `usbmuxd`.
+2. Provision once with `xtool` (a paid team creates App ID `XTL-<TEAM>.<bundle id>`); set `app.json` `id`/`app.id` to that App ID in a work copy.
+3. `bun exact.mjs ios --device --archive out/app.ipa --unsigned --development`, then embed the profile and sign with `rcodesign sign --p12-file … --entitlements-xml-file … Payload/<App>.app`.
+4. `pymobiledevice3 apps install out/app-signed.ipa` → `pymobiledevice3 mounter auto-mount` (after an iOS update) → `pymobiledevice3 developer core-device launch-application <bundle id>` → `pymobiledevice3 developer dvt screenshot shot.png`.
+
+Taps inside the app from Linux need an XCUITest runner on the phone. That is the advanced path in `references/iphone-linux.md`. Without it, drive iOS state through the app's own deep links or test builds, and still get screenshots.
+
+## Rules
+
+- **Same steps, same shots.** A comparison across rounds only means something if the screen and data are the same. Clear state first (`adb shell pm clear <pkg>`; Exact restores the last screen otherwise) or use a test store.
+- **Never touch devices or emulators you didn't start** beyond reading, unless the user says so. Name the serial explicitly (`ANDROID_SERIAL`, `--udid`).
+- **Release-like builds for feel and performance.** Development builds carry the agent and dev menu, which is fine for layout and wrong for frame timing (`exact-perf`).
+- **Report what you could not run** ("iOS: not checked, no device") instead of implying coverage.
+- Keep secrets (signing keys, API keys) in files outside the repo with 600 permissions. Never print them.
+
+## Done checklist
+
+- [ ] Every changed screen shot on Android and iOS (or marked untested with the reason), light and dark, one large-text shot.
+- [ ] Shots saved under `.exact/shots/<round>/` with consistent names.
+- [ ] `exact-polish-review` run on them; fixes made; the same set re-shot (max 3 rounds).
+- [ ] `bun exact.mjs verify android` / `verify ios` (where available) read in full.

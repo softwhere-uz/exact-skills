@@ -1,0 +1,55 @@
+forma brand
+
+theme
+  // Colour: brand + surfaces, light and dark. Text pairs are checked by `forma check`.
+  AccentColor = light-dark(#2A4FE0, #6F8BFF)
+  accent.fill = light-dark(#2A4FE0, #3D5CF0)
+  ink.on-accent = #FFFFFF  scheme=fixed
+  accent.wash = light-dark(#2A4FE014, #6F8BFF29)
+  surface.page = light-dark(#F4F5F7, #000000)
+  surface.card = light-dark(#FFFFFF, #15171B)
+  surface.raised = light-dark(#FFFFFF, #1E2126)
+  fill.control = light-dark(#E9EBEF, #2A2D33)
+  line.hairline = light-dark(#0F172A14, #FFFFFF14)
+  text.primary = light-dark(#0B0D12, #F5F6F8)  pair=surface.card
+  text.secondary = light-dark(#5B6270, #A0A6B1)  pair=surface.card
+  status.ok = light-dark(#0A8754, #34D399)
+  status.warn = light-dark(#B86E00, #FFB547)
+  status.bad = light-dark(#C2412D, #FF6B57)
+
+  // Type: platform text styles (they follow Dynamic Type), weight sets the contrast.
+  type.hero = 700 -exact-large-title
+  type.title = 700 -exact-title1
+  type.title2 = 600 -exact-title2
+  type.metric = 600 -exact-title3
+  type.headline: type = -exact-headline
+  type.body: type = -exact-body
+  type.sub: type = -exact-subheadline
+  type.caption = 500 -exact-caption1
+
+  // Space (4-pt) and radii (concentric: inner = outer - padding).
+  space.xs: length = 4px
+  space.sm: length = 8px
+  space.md: length = 12px
+  space.gutter: length = 16px
+  space.lg: length = 24px
+  space.xl: length = 32px
+  radius.sm: length = 10px
+  radius.md: length = 14px
+  radius.lg: length = 20px
+  radius.sheet: length = 28px
+
+  // Elevation: shadow in light, a hairline does the work in dark.
+  shade.near = light-dark(#0000001F, #00000000)
+  shade.far = light-dark(#0000001A, #00000000)
+  elevation.float: box-shadow = 0 1px 2px shade.near, 0 4px 16px shade.far
+
+  // Motion tokens: dotted names, one value each (no `when`).
+  duration.press = 120ms
+  duration.state = 180ms
+  duration.enter = 260ms
+  duration.exit = 180ms
+  easing.out = cubic-bezier(0.23, 1, 0.32, 1)
+  easing.move = cubic-bezier(0.77, 0, 0.175, 1)
+  easing.snappy = -exact-spring(439, 34, 1)
+  easing.smooth = -exact-spring(300, 30, 1)

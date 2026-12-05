@@ -1,0 +1,102 @@
+[
+  {
+    "query": "the station sheet in apps/mobile looks super flat, the title is the same size as everything else. make it look premium",
+    "should_trigger": true,
+    "skill": "exact-design"
+  },
+  {
+    "query": "add a dark mode palette to our app.forma, the cards are #FFFFFF hardcoded in ui.contract right now",
+    "should_trigger": true,
+    "skill": "exact-design"
+  },
+  {
+    "query": "android version of our exact app looks like a stock material sample with lavender pills, how do I make it match the iOS brand",
+    "should_trigger": true,
+    "skill": "exact-design"
+  },
+  {
+    "query": "make the map pins pop with a spring when selected and add a haptic, it is an Exact app (.contract)",
+    "should_trigger": true,
+    "skill": "exact-motion"
+  },
+  {
+    "query": "rows in my exact list just vanish when deleted, can we animate removal so the others slide up",
+    "should_trigger": true,
+    "skill": "exact-motion"
+  },
+  {
+    "query": "respect reduce motion everywhere in app.contract, we have like 12 animations",
+    "should_trigger": true,
+    "skill": "exact-motion"
+  },
+  {
+    "query": "here are 6 screenshots of our exact app on iphone and android, tell me honestly what is wrong with the design",
+    "should_trigger": true,
+    "skill": "exact-polish-review"
+  },
+  {
+    "query": "is the new filters sheet good enough to ship? I attached android light/dark screenshots",
+    "should_trigger": true,
+    "skill": "exact-polish-review"
+  },
+  {
+    "query": "how do I get my exact app onto my iphone from WSL without a mac and grab screenshots",
+    "should_trigger": true,
+    "skill": "exact-device-loop"
+  },
+  {
+    "query": "write me a loop that taps through the 3 tabs of our exact app on the android emulator and screenshots each one",
+    "should_trigger": true,
+    "skill": "exact-device-loop"
+  },
+  {
+    "query": "our exact app pans the map at like 20fps on a pixel 6a, there is a blurred search pill and blurred chips over it",
+    "should_trigger": true,
+    "skill": "exact-perf"
+  },
+  {
+    "query": "wrap the Mapbox Maps SDK as an Exact package with a map view for ios and android, exact.json and all",
+    "should_trigger": true,
+    "skill": "exact-packages"
+  },
+  {
+    "query": "add Reanimated to our React Native expo app (expo-router, app/(tabs)/index.tsx) for a card swipe gesture",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "tailwind landing page for my saas looks generic, redesign the hero section in Next.js",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "fix the charger-operator scraper in apps/api, it returns 403 since yesterday",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "SwiftUI: animate a matchedGeometryEffect between list and detail in my native iOS app",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "Flutter app janky on android when scrolling a ListView with images, profile it",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "write a postgres migration adding a price_per_kwh column to stations",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "publish my expo module expo-mapbox-lite to npm (expo-module.config.json, android/ ios/ folders)",
+    "should_trigger": false,
+    "skill": null
+  },
+  {
+    "query": "review this PR diff for logic bugs in app.ts data loading (no UI changes)",
+    "should_trigger": false,
+    "skill": null
+  }
+]

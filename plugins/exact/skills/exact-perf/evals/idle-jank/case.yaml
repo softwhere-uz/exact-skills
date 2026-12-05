@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: idle-jank
+expected_outcome: |
+  Infinite animation re-records each frame under/inside blur; stop or gate loop, remove blur.

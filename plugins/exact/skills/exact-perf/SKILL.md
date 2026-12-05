@@ -1,0 +1,83 @@
+---
+name: exact-perf
+description: Frame-budget performance for Expo Exact apps on iOS and Android. Covers what runs per frame and per pointer move, host-side vs round-trip work in Contract, backdrop-filter/blur and material cost (including the Android stacked-backdrop 2^n−1 blur bug), infinite animations, long lists, native views in rows, measuring with `dumpsys gfxinfo` (janky %, percentiles), Perfetto traces, Exact's iOS feel probe and `perf frames`, and the usual fixes. Use it whenever an Exact app is laggy, janky, stutters, drops frames, pans or scrolls slowly, heats the phone or drains battery, an ANR appears, or before adding blur/glass, a scroll effect or an infinite animation over a map or list. Do not use it for React Native/Hermes profiling, web Lighthouse work, or backend latency.
+---
+
+# Exact performance: find whose time it is, then fix the cause
+
+Budget per frame: 16.7 ms at 60 Hz, 8.3 ms at 120 Hz (ProMotion, many Android phones). A design that is right but drops frames reads as cheap. Measure the build that ships, find whose the time is, and change only that.
+
+## 1. What costs per frame
+
+| Work | Where it runs | Cost |
+|---|---|---|
+| `:active`, `-exact-press-scale/opacity/haptic`, `-exact-hit-slop` | host | ~free, no round trip |
+| `transition` / `animation` on translate, scale, rotate, opacity | iOS Core Animation; Android painted player | cheap |
+| Springs, `heightDragFor`, `transformDragFor`, `swipe-follow` | host | cheap |
+| `scroll-timeline` / `view()` / `-exact-drag-timeline` animations | host, in the scroll's own frame | cheap |
+| A `scroll=` action that writes state | runner round trip + layout per event | **expensive**: store a boolean past a threshold, not the offset |
+| `every(frame, …)`, `performanceNow()` in a binding or resource argument | a commit per frame | **expensive**: only for gated short flights |
+| `backdrop-filter`, `backgroundMaterial` on painted hosts | a blur of everything beneath, per frame while anything beneath moves | **expensive** over a moving map |
+| Infinite `animation` (pulse, breathe, shimmer) | re-records that layer every frame on painted hosts | moderate, multiplied by blur beneath |
+| Animating `filter: blur()` or a blur radius | re-blurs per frame | expensive: crossfade a static blur instead |
+| Native view (map, camera) created per row or on key change | creation cost | expensive: `reuse: true` for rows, stable `for` keys |
+
+## 2. The Android backdrop trap
+
+On Exact's Android painted host, each `backdrop-filter` box replays everything beneath it into a new layer. Until the fix in expo/exact PR #3513 ("stacked backdrop-filter boxes blur once each a frame, not 2^n − 1 times"), overlapping blurred boxes rebuilt earlier backdrops recursively: n blurred controls = 2^n − 1 blurs per frame (8 = 255). A map with a blurred search pill, chips, buttons and a tab bar measured 89% janky frames and an ANR. Replacing all but one blur with a dense tint dropped panning to 7% janky (p50 300 → 23 ms).
+
+Rules until your Exact includes that fix (and still good practice after it):
+- **One blurred surface over moving content** on Android (the sheet or the tab bar). Other floating controls get a dense translucent tint (`light-dark(#FFFFFFE6, #1E2229E6)`) plus a hairline and shadow.
+- Never nest blurred boxes. Never put an infinite animation inside or beneath a blurred box.
+- Android < 12 draws no blur at all, so tint-only must read well anyway.
+- iOS uses UIKit materials (`backgroundMaterial`), which are cheap. Don't let iOS results hide Android cost.
+
+## 3. Measure
+
+**Android (any build, any machine with adb):**
+
+```sh
+adb shell dumpsys gfxinfo <package> reset
+#   … perform the interaction (pan the map 5 s, scroll the list, drag the tab bar) …
+adb shell dumpsys gfxinfo <package> | grep -E "Total frames|Janky frames|50th|90th|95th|99th"
+```
+
+Read janky % and the 50th/90th percentiles. Compare against a baseline build with the same steps, and start from `adb shell pm clear <package>`, because Exact restores the last screen and open sheets. Emulators exaggerate GPU costs, so confirm on a mid-range phone. Deeper: a Perfetto trace (`adb shell perfetto -o /data/misc/perfetto-traces/t.pftrace -t 10s gfx view sched freq` and open it in ui.perfetto.dev), looking for long `DrawFrame`/`RenderThread` slices and repeated layer creation.
+
+**iOS (release build):**
+
+```sh
+bun exact.mjs ios --release
+bun <exact checkout>/host/apple/feel/probe.mjs --udid <udid> --app <bundle id> --steps 'tap "Trails";measure tap "Bright Angel"'
+bun exact.mjs verify ios                           # includes a real-touch scroll check: "scrolling: like UIKit" or what differs
+bun exact.mjs agent ios --device --live --touch platform "tap s drag 0 -300 over 100" "perf frames health scroll"
+```
+
+Read the labels: `app JS` / `Exact runtime (main waits on exact.owner)` = your Contract and data work; `app code` = your native module; `Exact host` alone = Exact's (report it upstream with `feel.json`, don't work around it); `Exact host (in UIKit …)` or a framework = the platform's own cost (a push, the keyboard's first appearance). Stop there.
+
+**Any host:** `perf <target> during "<operation>"` in an agent drive reports the work an operation caused in a subtree.
+
+Not evidence: development builds (agent and dev menu included), runs that read the accessibility tree (adds work), first launch vs a later one, a Mac benchmark for an iOS change.
+
+## 4. Common fixes
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Map pan janky on Android, fine on iOS | several `backdrop-filter`/materials over the map | one blur max; tint the rest (section 2) |
+| Constant jank even when idle | an infinite animation (live dot, shimmer) over/under a blur, or `every(frame)` | stop loops when not needed; gate on `prefersReducedMotion`, visibility and Low Power Mode |
+| Header effect lags the finger | `scroll=` action writing offset state | `scroll-timeline` + `animation-timeline`; or store a boolean |
+| Long list hitches | not virtualized, heavy rows, unstable keys | `list virtualized=true estimated-item-height=…`, stable `key=`, fewer nested boxes |
+| Opening a screen hitches on a native view | view made at launch or remade on key change | create when shown, `reuse: true` in rows, stable keys |
+| Animated transform drops frames on iOS | box takes input / contains controls / sticky / has a layout transition, so Core Animation falls back to sampling | animate an inner non-interactive box |
+| Press feels late | press look set from app state | `:active` / `-exact-press-*` (host-side) |
+| Battery drain | timers and loops while hidden | `task … when active`, stop polling on hidden tabs |
+
+## 5. Done checklist
+
+- [ ] Measured before and after on the same steps, same build type (release-like), same device; numbers in the PR.
+- [ ] Android janky % and p90 reported for the hot interaction (pan, scroll, drag); iOS feel probe or `verify ios` scrolling line.
+- [ ] At most one blurred surface over moving content on Android; no nested blurs; no idle infinite loops.
+- [ ] Anything following a finger or scroll is host-side.
+- [ ] If the time is Exact's or the platform's, it is reported upstream rather than worked around in the app.
+
+`references/measuring.md` has the gfxinfo, Perfetto and SQL details.

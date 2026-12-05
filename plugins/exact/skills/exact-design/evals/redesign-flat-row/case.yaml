@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: redesign-flat-row
+expected_outcome: |
+  A redesigned row using app.forma tokens (no hex), type tokens with weight contrast, tabular distance, a status badge or glyph, and an app.forma with light-dark colours.
+context:
+  scaffold_script: place-files.sh

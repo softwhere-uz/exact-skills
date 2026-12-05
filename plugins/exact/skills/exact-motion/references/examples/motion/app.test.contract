@@ -1,0 +1,20 @@
+test "press, spring, rolling digits and exit run"
+  tap "more"
+  clock settle
+  expect text "more" == "Show 1259 stations"
+  tap "chip-b"
+  clock settle
+  expect state selected == "b"
+  tap "remove-Kick"
+  clock settle
+  expect tree missing "remove-Kick"
+  expect tree has "remove-Snare"
+
+test "reduced motion still lands every state"
+  prefer prefers-reduced-motion reduce
+  tap "toggle"
+  clock settle
+  expect state open == true
+  tap "remove-Hat"
+  clock settle
+  expect tree missing "remove-Hat"

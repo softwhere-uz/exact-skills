@@ -1,0 +1,49 @@
+// A map app's home: full-bleed canvas, a search capsule on top, one control capsule, a sheet.
+routes nav
+  map "/"
+    station "/station/:id"
+
+shape Media
+  prefersReducedMotion: bool
+  prefersReducedTransparency: bool
+
+component App
+  resource media = exactViewport() as shape Media
+  derive solid = media.prefersReducedTransparency
+  action open(id: string)
+    nav = push(nav, path("station", id))
+  action back
+    nav = back(nav)
+  action locate
+    haptic("impact-light")
+  view
+    main navigationKey=`${top(nav).id}` navigationBack="back" width="100%" height="100%"
+      for e in stack(nav) key=e.id
+        if e.name == "map"
+          column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="none"
+            box position="absolute" inset=0 background-color="-exact-secondary-background" testId="map"
+            // Top: one search capsule. One blurred surface at most over a moving map on Android.
+            row position="absolute" left="calc(var(--exact-safe-area-inset-left) + 12px)" right="calc(var(--exact-safe-area-inset-right) + 12px)" top="calc(var(--exact-safe-area-inset-top) + 8px)"
+              height=48 border-radius=24 padding="0px 16px" gap=8 align-items="center"
+              backgroundMaterial=(solid ? "none" : "thick") background-color=(solid ? "-exact-secondary-background" : "transparent")
+              press=open("s1") -exact-press-scale=0.98 testId="search"
+              image "symbol:search" aria-hidden=true color="-exact-secondary-label"
+              text "Search chargers or places" color="-exact-secondary-label"
+            // Right edge: one vertical control capsule, 44-pt buttons, hairline between.
+            column position="absolute" right="calc(var(--exact-safe-area-inset-right) + 12px)" top="calc(var(--exact-safe-area-inset-top) + 72px)"
+              border-radius=22 overflow="hidden" background-color="-exact-secondary-background"
+              box-shadow="0 4px 16px rgba(0,0,0,0.12)"
+              button press=locate aria-label="Show my location" width=44 height=44 appearance="none"
+                -exact-press-haptic="impact-light" testId="locate"
+                image "symbol:location"
+              box height=1 background-color="-exact-separator"
+              button aria-label="Map layers" width=44 height=44 appearance="none" testId="layers"
+                image "symbol:layers"
+        if e.name == "station"
+          column navigationKey=`${e.id}` navigationPresentation="modal" navigationDetent="medium large"
+            navigationGrabber="visible" position="absolute" inset=0
+            header display="flex" align-items="center" justify-content="space-between" padding="8px 16px"
+              text "Station" role="heading"
+              button id="back" press=back aria-label="Close" testId="close"
+                image "symbol:close"
+            text "Free now" padding=16

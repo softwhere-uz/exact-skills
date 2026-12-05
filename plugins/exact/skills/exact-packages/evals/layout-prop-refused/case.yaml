@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: layout-prop-refused
+expected_outcome: |
+  Explains layout-named props are refused; rename the prop.

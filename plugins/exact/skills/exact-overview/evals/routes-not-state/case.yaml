@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: routes-not-state
+expected_outcome: |
+  Explains lower-screen-by-state (no Back, URL, focus) and rewrites with routes nav, push, stack(nav), navigationKey.

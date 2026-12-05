@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: brand-tokens
+expected_outcome: |
+  A complete app.forma: AccentColor, surfaces, text with pair=, status, type tokens on text styles with weights, length tokens, box-shadow token, dotted duration/easing tokens.
