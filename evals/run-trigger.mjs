@@ -2,8 +2,8 @@
 // Trigger eval: does Claude Code load the right exact-* skill for each query in trigger-queries.json?
 // Needs the plugin installed (claude plugin install exact@exact-skills) and `claude` on PATH.
 //   node evals/run-trigger.mjs [--runs 1] [--jobs 4] [--cwd <dir>] [--model <id>] [--out results.json]
-// Each run is `claude -p <query>` in stream-json mode, stopped at the first tool call. A run "triggers" a skill
-// when that call is the Skill tool naming an exact-* skill (or a Read of an exact-* SKILL.md).
+// Each run is `claude -p` (prompt on stdin) in stream-json mode, watched for up to 6 tool calls. A run "triggers"
+// a skill when one of them is the Skill tool naming an exact-* skill (or a Read of an exact-* SKILL.md).
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,11 +25,13 @@ const queries = JSON.parse(readFileSync(join(here, 'trigger-queries.json'), 'utf
 
 function once(query) {
   return new Promise((resolve) => {
-    const args = ['-p', query, '--output-format', 'stream-json', '--verbose', '--max-turns', '2'];
+    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--max-turns', '6'];
     if (model) args.push('--model', model);
     const env = { ...process.env };
     delete env.CLAUDECODE;
     const child = spawn('claude', args, { cwd, env, shell: process.platform === 'win32' });
+    child.stdin.end(query); // the prompt goes in on stdin, so no shell ever splits it
+    const tools = [];
     let buf = '';
     let done = false;
     const finish = (result) => {
@@ -56,13 +58,15 @@ function once(query) {
             if (c.name === 'Read' && /exact-[a-z-]+[\\/]SKILL\.md$/i.test(String(input.file_path || ''))) {
               skill = String(input.file_path).match(/(exact-[a-z-]+)[\\/]SKILL\.md$/i)[1];
             }
-            clearTimeout(timer);
-            return finish({ skill, firstTool: c.name, timeout: false });
+            tools.push(c.name);
+            if (skill && /exact-/.test(skill)) { clearTimeout(timer); return finish({ skill, firstTool: tools[0], tools, timeout: false }); }
+            if (skill) tools[tools.length - 1] = `Skill(${skill})`;
+            if (tools.length >= 6) { clearTimeout(timer); return finish({ skill: null, firstTool: tools[0], tools, timeout: false }); }
           }
         }
         if (ev.type === 'result') {
           clearTimeout(timer);
-          return finish({ skill: null, firstTool: null, timeout: false });
+          return finish({ skill: null, firstTool: tools[0] || null, tools, timeout: false });
         }
       }
     });
@@ -81,7 +85,7 @@ async function worker() {
     const name = (r.skill || '').replace(/^exact:/, '');
     const exactLoaded = /^exact-/.test(name);
     const pass = q.should_trigger ? name === q.skill || (exactLoaded && name === 'exact-overview') : !exactLoaded;
-    results.push({ ...q, loaded: r.skill, firstTool: r.firstTool, timeout: r.timeout, exactLoaded, pass });
+    results.push({ ...q, loaded: r.skill, tools: r.tools, timeout: r.timeout, exactLoaded, pass });
     console.log(`${pass ? 'PASS' : 'FAIL'}  want=${q.should_trigger ? q.skill : 'none'}  got=${r.skill || '-'}  ${q.query.slice(0, 70)}`);
   }
 }

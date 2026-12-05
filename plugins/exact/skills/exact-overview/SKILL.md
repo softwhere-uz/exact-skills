@@ -49,6 +49,7 @@ UI work normally loads `exact-design` and `exact-motion` together and finishes w
 | `max-lines=2`, `numberOfLines` | `line-clamp=2` (not in list rows; let them wrap) |
 | props on the first component in a file | the first component is the app root and takes none: put helper components below it |
 | `animation-timeline: scroll()` (CSS colon form) | the attribute form `animation-timeline="--name"` / `"view()"` |
+| `symbol:car`, `symbol:bolt` (invented roles) | a listed role (`contract vocab symbol`), `symbol:sf/car.fill` (Apple only), or an app.forma `icons` token with `sf` + `svg` |
 | `symbol:sf/bookmark.fill` when a role exists | `symbol:bookmark-fill` (`lower-symbol-alias` warns) |
 
 ## Where things are

@@ -143,7 +143,7 @@ Collapse stacked notices into one slot, ordered by priority.
 
 Identical white cards with the same soft shadow · everything at body size · accent on every value and link · grey text on colour · a header that repeats the row label · uppercase eyebrow labels on every section · cards in cards · a gradient or glass on everything · emoji or characters (★ ▦ ☏) as icons (use `symbol:` roles) · one glyph with five meanings · a centred spinner with "Loading…" · 9 floating controls on a map · a "Live" pill when nothing is wrong · Android lavender pills from dynamic colour · arrows appended to button labels.
 
-Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no logical `padding-inline/block`; `line-clamp` not `max-lines`; the first component in a file is the root and takes no props. The full table is in `exact-overview`.
+Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no logical `padding-inline/block`; `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
 
 ## 9. Done checklist
 
