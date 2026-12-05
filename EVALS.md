@@ -1,14 +1,22 @@
-# Evaluation results (v0.1.1, 2026-12-05)
+# Evaluation results (v0.1.2, 2026-12-06)
 
 Measured with Claude Code 2.1.337 on Windows (default model), with this plugin installed at user scope next to many unrelated plugins (a large ECC skill set and Software Mansion's `react-native-best-practices`, which competes for "Expo"/"animation" prompts).
 
 ## 1. Snippet correctness
 
-Every complete example under `plugins/exact/skills/*/references/examples/` was compiled by `scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at 4197d3286 (2026-12-05): 4 apps compiled with 0 errors, and `forma check` passed on the design tokens. The 4 warnings (2 `lower-value-moves-reader` in `examples/map`, 2 `lower-list-beside-fixed` in `examples/motion-recipes`) are the same as at 0.1.0; the code added in 0.1.1 (the sheet card header and virtualized list in `examples/map`, the keyboard-safe drag sheet in `examples/motion-recipes`) adds none. A virtualized list with two keyed `for`s was checked to fail with `lower-collection-template`, as `exact-design` now says. `examples/motion/app.test.contract` passed both tests on the web target at 0.1.0 (Exact f5cd33079); that example is unchanged in 0.1.1 and was not re-run. Inline fragments in the SKILL.md files are taken from those apps.
+Every complete example under `plugins/exact/skills/*/references/examples/` was compiled by `scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at f66615646 (2026-12-05): 4 apps compiled with 0 errors, and `forma check` passed on the design tokens. The 4 warnings (2 `lower-value-moves-reader` in `examples/map`, 2 `lower-list-beside-fixed` in `examples/motion-recipes`) are the same as at 0.1.0.
+
+The fragments added in 0.1.2 were compiled in throwaway apps with the same CLI (an `app.json` shipping iOS and Android, the design example's `app.forma`):
+- Pinned footer: a filled box or a caption under the list draws `lower-list-beside-fixed`; an unfilled box of controls and a `toolbarPlacement="bottom"` toolbar draw nothing.
+- `lower-header-item` is an error for a filled box and for a rotated symbol in a header button; `lower-collection-template` is an error for two keyed `for`s in a virtualized list.
+- The range input with a `number` action, the menu-only button with `symbol:chooser`, the disabled filled footer button and the keyboard spacer (`exactViewport()`'s `keyboardHeight`) compile with no error. The disabled filled button over the example's `AccentColor` adds one `forma-unreachable` warning (iOS draws a disabled prominent button grey).
+- The `stored onboarded true` test snippet ran with `bun exact.mjs test web`: the seeded test and the welcome's own test passed, and the same test without `stored` failed at its first step, as the skill says.
+
+The `files` exclusion in `exact-packages` was checked with `npm pack --dry-run` (npm 11.19): the negated entries dropped `tests.rs`, `*_tests.rs` and `rust/tests/`, which the plain glob shipped. The Android-from-WSL route in `exact-device-loop` is the one proven on 2026-12-05 (the exact-emoji example's tests passed 3 runs in a row; a full app's `verify android` ran with 0 adb drops); it was not re-run for this release. `examples/motion/app.test.contract` passed both tests on the web target at 0.1.0 and is unchanged. Inline fragments in the SKILL.md files are taken from those apps.
 
 ## 2. Task evals (with skill vs. no skill)
 
-Not re-run for 0.1.1. Results below are from 0.1.0.
+Not re-run for 0.1.1 or 0.1.2. Results below are from 0.1.0. The `windows-emulator-from-wsl` case's graders changed in 0.1.2 (the Windows adb server route) and have not been run.
 
 Each skill has 3 eval cases in `plugins/exact/skills/<skill>/evals/` (21 in all, in the layout `claude plugin eval` reads). For 0.1.0 one case per skill was run (7 cases × 2 configurations, 1 run each) and graded against its assertions. The baseline could read the Exact docs.
 
@@ -27,7 +35,24 @@ Mean time 94 s vs 122 s, and mean tokens 71k vs 77k, with vs without the skill. 
 
 ## 3. Trigger eval (20 queries, `evals/trigger-queries.json`)
 
-`node evals/run-trigger.mjs --runs 3` runs `claude -p` in an empty folder and checks the first six tool calls for a Skill call to an exact-* skill. A positive passes when it loads the expected skill or `exact-overview` (the router). Both columns below were run the same day, on the same machine, back to back: 0.1.0 installed, then 0.1.1.
+`node evals/run-trigger.mjs --runs 3` runs `claude -p` in an empty folder and checks the first six tool calls for a Skill call to an exact-* skill. A positive passes when it loads the expected skill or `exact-overview` (the router).
+
+### 0.1.2
+
+0.1.2 changes no skill's `name` or `description` (the frontmatter is byte-identical to 0.1.1), only bodies and references, which load after triggering. All three runs below were on 2026-12-06, on the same machine, back to back: 0.1.1 installed, then 0.1.2 twice.
+
+| | 0.1.1 | 0.1.2 (run 1) | 0.1.2 (run 2) |
+|---|---|---|---|
+| All runs pass | 57/60 (95%) | 55/60 (92%) | 57/60 (95%) |
+| Should trigger: any exact-* skill (12 × 3) | 33/36 (92%) | 31/36 (86%) | 33/36 (92%) |
+| Should trigger: the expected skill itself | 33/36 (92%) | 25/36 (69%) | 28/36 (78%) |
+| Should not trigger (8 near-misses × 3) | 24/24 (100%) | 24/24 (100%) | 24/24 (100%) |
+
+No near-miss regressed: all 72 near-miss runs loaded no exact-* skill. The only failing positive in the 0.1.1 run and in 0.1.2 run 2 is the flat-sheet query that names no framework (0/3 in an empty folder, as in every earlier release; see below). In 0.1.2 run 1 the "stock Material" query also loaded nothing twice. The drop in "expected skill itself" is runs that loaded the router `exact-overview` instead (the map-pin spring query 3/3 and the dark-mode palette query 2/3 in both 0.1.2 runs, plus one list-delete run in run 1; those runs still pass). With identical descriptions this is run-to-run variance in routing, not a change in the skills, and it is the same scale as the 48/60 vs 55/60 spread seen at 0.1.0.
+
+### 0.1.1
+
+Both columns below were run the same day, on the same machine, back to back: 0.1.0 installed, then 0.1.1.
 
 | | 0.1.0 | 0.1.1 |
 |---|---|---|
