@@ -138,7 +138,7 @@ More forms (shared elements, zoom, route parts, timelines, drag-driven, symbol e
 
 - `width` and other layout properties don't interpolate. Use `-exact-layout-transition` (surfaces move and resize, children jump unscaled) or transforms. Numeric `height` does transition; `auto` needs `interpolate-size="allow-keywords"` plus border-box.
 - Native `button`s animate only opacity and transforms.
-- `-exact-exit-animation` is refused on route elements. Give exits an end (`both`). The motion recipe asks for literal exit and layout bindings on the web JS target. A computed one still removes the row there, so check that the animation actually plays on the web.
+- `-exact-exit-animation` is refused on route elements. Give exits an end (`both`). **Android, Linux and Windows refuse it at run time** (the painted hosts read the live tree, so a removed node leaves at once and the log says `-exact-exit-animation: refused on <host>`); iOS and the web play it. Where the exit matters on Android, keep the node mounted and fade it on a leaving state, then remove it. The motion recipe asks for literal exit and layout bindings on the web JS target. A computed one still removes the row there, so check that the animation actually plays on the web.
 - `::view-transition-new/old` route parts are refused on modal sheets and on routes with a literal `navigationSource`. Tab switches keep the platform's motion. Leave most routes on the platform push/pop.
 - `sharedElement` flies within a page with `-exact-layout-transition` at both ends (not on Linux/Windows), and across routes except sheets (not on macOS).
 - `navigationSource` gives the iOS 18 zoom and the Android container transform only when the source is visible beneath. Otherwise push uses shared axis and fullscreen cuts.

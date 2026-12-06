@@ -65,19 +65,7 @@ Velocity ≥ 250 pt/s goes to the next stop in its direction, otherwise the near
 
 **The keyboard.** The host shrinks the route above the software keyboard, so a sheet with a fixed height (or a fixed `max-height` such as 480) that holds a search field slides its top off the screen when the iOS keyboard opens. Cap it relative to the route instead: `max-height="calc(100% - var(--exact-safe-area-inset-top) - 12px)"` (compiles as written), and keep the snap stops as they are; the cap wins while the keyboard is up. Put `keyboardDismissMode="on-drag"` on the sheet's `list`/`scroll` so dragging the results puts the keyboard away (`"interactive"` lets a drag that reaches the keyboard pull it down; Android 10 just dismisses). Without it a drag leaves the keyboard up, as a hand-built UIKit list does. A Done button that calls `blur()` covers the rest (`contract vocab keyboard-and-focus`).
 
-**Keys over the end of an in-page sheet (iOS).** When the sheet runs to the screen's foot under a tab bar, as a map's results sheet does, the last rows can still sit under the keys. End the sheet with a spacer sized from the viewport's `keyboardHeight` **minus the tab bar's height**: the keys cover the tab bar's band too, so a spacer of the full keyboard height counts the bar twice and leaves a gap above the keys (VoltAI on an iPhone 12 Pro: keys 301 pt, bar 83 pt, spacer 218 pt).
-
-```contract
-shape Viewport
-  keyboardHeight: number
-...
-  resource media = exactViewport() as shape Viewport
-  state barClear = 0          // the tab bar's height, measured from layout
-...
-    list keyboardDismissMode="on-drag" flex=1 min-height=0
-      ...
-    column height=max(0, media.keyboardHeight - barClear) flex-shrink=0 aria-hidden=true
-```
+**No keyboard spacer at the end of an in-page sheet (iOS and Android).** The host already ends the page at the top of the keys: on iOS the default `interactive-widget` is `resizes-content`, so an ordinary page's layout block stops at the keyboard (inside a native tab container the screen keeps its height and the scroller gets the keys as a bottom inset instead); on Android "the software keyboard ends the page at its top" (Exact's Android README). `exactViewport().keyboardHeight` is the overlap *before* that avoidance, so a spacer built from it (with or without the tab bar's height taken off) is space the host has already removed: it shows as a dead band above the keys (a 218 pt gap on an iPhone 12 Pro with a `keyboardHeight - tabBar` spacer). 0.1.2 recommended that spacer; it was wrong. Let the sheet's `list`/`scroll` run to its end; the focused field is scrolled into view above the keys by the host. Use `keyboardHeight` only to change what shows while the keys are up (hide an app-drawn bar, see `exact-design` layouts "A floating bar of your own and the keyboard"; `when viewport.keyboardHeight >= 120` for rows that suit only a software keyboard).
 
 ## Swipe to reply
 
@@ -143,6 +131,9 @@ Keep shimmer low-contrast and stop it as soon as data lands (the `if pending(…
 ## Toast
 
 Root child after the page; enter with a keyframe (`translate 0px 12px` + opacity, 220 ms ease-out), `-exact-exit-animation` 160 ms, `pointer-events="none"`, `aria-live="polite"`, auto-hide with `task … after(2000, hide)`.
+
+- **Android (and Linux, Windows) refuse the exit animation.** The painted hosts log `-exact-exit-animation: refused on <host>` and the removed node leaves at once. For an exit that plays everywhere, keep the toast mounted and fade it on a leaving state (`opacity=(leaving ? 0 : 1)` with a `transition`), then remove it with a second `after`.
+- **Not over a sheet.** Root children paint over the routes and the native bars, not over a native sheet: on iOS a `navigationPresentation="modal"` route is UIKit's sheet, presented above the whole page, so a root toast shows under it. Confirm an action taken in a sheet inside the sheet: swap the button's label or glyph for a tick for ~1.5 s (`symbol:checkmark`, with `haptic("success")`), or a status line under the button.
 
 ## Checking
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.3 (2026-12-06)
+
+Gaps from a third milestone of a real Exact app redesign, each checked against Exact main 48b1b10db (2026-12-05):
+host sources (`KeyboardAvoidanceIOS.swift`, `ExactViewIOS.swift`, `host/painted/src/presence.rs`, `touches.swift`),
+the Android host README and `docs/contract-for-agents.md`. New and changed snippets were compiled with its `contract`
+CLI; `scripts/verify-examples.sh` passes with 0 errors.
+
+- **exact-motion, correction:** 0.1.2's iOS keyboard spacer (`keyboardHeight` minus the tab bar, at the end of an
+  in-page sheet) was wrong and is removed. The host already ends the page at the keys (iOS `resizes-content`, the
+  default; Android always), and `keyboardHeight` is the overlap before that, so the spacer was a dead band above the
+  keys (218 pt seen). No spacer on either platform.
+- **exact-motion / exact-design:** `-exact-exit-animation` is refused at run time on Android, Linux and Windows (the
+  painted hosts remove the node at once and log it); keep the node mounted and fade it on a leaving state there.
+  A root-level toast draws under a native iOS sheet: confirm an action in a sheet inside the sheet (a tick on the
+  button, snippet). New "Done / saved" row in the states table.
+- **exact-design:** an app-drawn floating bar (often the Android tab bar of a design) rides up on the keyboard and
+  covers the form; hide it while `exactViewport().keyboardHeight > 0` (snippet; a tablist is hidden with
+  `display="none"`, never removed). `fit-content` sheets: content outgrowing the screen at large text sizes is cut
+  unless it is in a scroller; give the sheet a scroller and a taller stop (`"fit-content large"`,
+  `"medium fit-content"`). Safe-area offsets now use `var(--exact-owner-safe-area-inset-*)`: the plain variable on a
+  box's own `top`/`left`/`right`/`bottom` draws Exact main's new `lower-value-moves-reader` warning (the map example
+  is clean again).
+- **exact-device-loop:** Windows emulators on `-gpu host` degrade over time (seconds per frame, ANRs, launcher hangs,
+  adb timeouts) and look like app bugs: how to tell (`dumpsys gfxinfo`, guest `top`), `-gpu swiftshader_indirect
+  -no-snapshot` for test runs, restart a degraded AVD. The iPhone XCUITest runner's `drag` was seen not to move a
+  `heightDragFor` sheet (lists scrolled); recorded as an observation with a workaround, cause not established.
+- **README / exact-overview:** a running session keeps serving the plugin version it loaded (old version folders stay
+  in the cache, marked `.orphaned_at`, while a session uses them). How to see the loaded version (the skill's
+  `Base directory` line) and refresh it (`/reload-plugins` or a restart).
+- Plugin and marketplace version 0.1.3.
+
 ## 0.1.2 (2026-12-06)
 
 Gaps found while redesigning a real Exact app (two milestones) and building and publishing a batch of Exact

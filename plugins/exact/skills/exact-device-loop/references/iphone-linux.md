@@ -81,6 +81,8 @@ Requirements discovered the hard way:
 
 Each gesture answers `{"done":true,"injected":{…}}`. Current Exact main also has a `fingers` op that this list predates.
 
+**A drag may not move a custom drag-to-resize sheet.** Seen once (a runner built from early-December Exact, iOS 27.2, iPhone 12 Pro): the `drag` op scrolled lists and scroll views, but a sheet sized with `heightDragFor` did not follow it, though `done` came back. The cause is not established (the runner's default path is XCUICoordinate's `press(forDuration:thenDragTo:)`; current main also has an event-synthesizer path through `screen`/`screenTo`). Don't read a sheet that stays put as an app bug from this alone. Raise the sheet another way the app offers (a tap on its search field, if focusing it expands the sheet; a control or deep link that sets its height), or check the drag by hand on the phone.
+
 **No lock between agents.** One phone runs one runner session at a time and nothing stops a second agent from starting another or driving over yours. Before starting it, check for a `dvt xcuitest` process you did not start (`pgrep -af 'dvt xcuitest'`, and the usbmux forward to its port). If there is one, someone else is driving the phone: wait or ask, and don't kill it. Keep your session short and stop your runner and forward when done.
 
 Until this lands upstream in Exact, treat it as optional. Screenshots alone (section 3) already support the design loop, and Android covers interactive checks.

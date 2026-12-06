@@ -8,16 +8,16 @@ Every snippet here comes from `examples/` (complete apps that compile with `cont
 column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="none"
   box position="absolute" inset=0 testId="map"          // the map view (a package's native view)
   // Top: one search capsule. Solid when Reduce Transparency is on.
-  row position="absolute" left="calc(var(--exact-safe-area-inset-left) + 12px)"
-    right="calc(var(--exact-safe-area-inset-right) + 12px)" top="calc(var(--exact-safe-area-inset-top) + 8px)"
+  row position="absolute" left="calc(var(--exact-owner-safe-area-inset-left) + 12px)"
+    right="calc(var(--exact-owner-safe-area-inset-right) + 12px)" top="calc(var(--exact-owner-safe-area-inset-top) + 8px)"
     height=48 border-radius=24 padding="0px 16px" gap=8 align-items="center"
     backgroundMaterial=(solid ? "none" : "thick") background-color=(solid ? "-exact-secondary-background" : "transparent")
     press=open("s1") -exact-press-scale=0.98 testId="search"
     image "symbol:search" aria-hidden=true color="-exact-secondary-label"
     text "Search chargers or places" color="-exact-secondary-label"
   // Right edge: one control capsule, 44-pt buttons, a hairline between.
-  column position="absolute" right="calc(var(--exact-safe-area-inset-right) + 12px)"
-    top="calc(var(--exact-safe-area-inset-top) + 72px)" border-radius=22 overflow="hidden"
+  column position="absolute" right="calc(var(--exact-owner-safe-area-inset-right) + 12px)"
+    top="calc(var(--exact-owner-safe-area-inset-top) + 72px)" border-radius=22 overflow="hidden"
     background-color="-exact-secondary-background" box-shadow="0 4px 16px rgba(0,0,0,0.12)"
     button press=locate aria-label="Show my location" width=44 height=44 appearance="none"
       -exact-press-haptic="impact-light" testId="locate"
@@ -28,7 +28,7 @@ column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="non
 ```
 
 Rules:
-- `-exact-safe-area="none"` lets the map reach every edge. Pad every control with `var(--exact-safe-area-inset-*)` (the build warns `lower-safe-area-unpadded` otherwise).
+- `-exact-safe-area="none"` lets the map reach every edge. Pad every control with `var(--exact-owner-safe-area-inset-*)` (the build warns `lower-safe-area-unpadded` otherwise). A box that offsets its own `top`/`left`/`right`/`bottom` by the plain `var(--exact-safe-area-inset-*)` now warns `lower-value-moves-reader` (it reads an observation its own edge moves); the `owner` variant is the raw value and passes both lints.
 - Chrome budget: search (with a filter button inside its end), one quick-filter chip row, one control capsule, the sheet. Anything else goes in the sheet.
 - Leave the map vendor's logo its own clear corner.
 - Open the camera on the person's location at street-level zoom, not on the whole country.
@@ -47,7 +47,8 @@ column navigationKey=`${e.id}` navigationPresentation="modal" navigationDetent="
       image "symbol:close"
 ```
 
-- Detents: `"medium large"`, `fit-content`, `"45%"`, or point heights ascending; `navigationInitialDetent` picks the first. Peek-height carousels need a custom drag sheet (`heightDragFor`, see `exact-motion`), because a modal route covers the map's input.
+- Detents: `"medium large"`, `fit-content`, `"45%"`, or point heights ascending; `navigationInitialDetent` picks the first.
+- `fit-content` is the content's height, no taller than the screen allows. At the largest text sizes a sheet's content outgrows that, and whatever does not fit is cut off unless it is in a scroller. So put a fitted sheet's content in a `scroll`/`list` (`flex=1 min-height=0`), give it a taller stop to grow into (`"fit-content large"`, or `"medium fit-content"` to open at medium when the content is tall), and check it on a device at the largest accessibility text size. A plain `"medium large"` sheet needs the same scroller. Peek-height carousels need a custom drag sheet (`heightDragFor`, see `exact-motion`), because a modal route covers the map's input.
 - `border-radius=` on a sheet route sets UIKit's corner radius (and runs a large iOS 26 sheet to the bottom edge).
 - Android draws an M3 bottom sheet (28-dp corners, 32% scrim). Don't paint a second header band of another tint, since header and body share one ground.
 - Header: title left; on iOS a Done/Close at the trailing end; on Android a close icon or the handle alone. Don't put both "Done" and "Show N results" in one sheet.
@@ -124,13 +125,45 @@ Add a shimmer sweep from `exact-motion` if loads take longer than about 400 ms.
 
 ```contract
 button press=add buttonStyle="filled" position="absolute" right=16
-  bottom="calc(16px + var(--exact-safe-area-inset-bottom))" testId="add"
+  bottom="calc(16px + var(--exact-owner-safe-area-inset-bottom))" testId="add"
   text "Add"
 ```
 
 ## Toast (no host has one)
 
 A root child after the page: `backgroundMaterial="thin"`, a soft shadow, `pointer-events="none"`, `aria-live="polite"`, cleared by a `task` with `after(2000, hide)`. In a tab app, offset by `calc(6rem + env(safe-area-inset-bottom))`.
+
+Root children paint over the routes and native bars, **not over a native sheet**: on iOS a modal route is UIKit's sheet, presented above the whole page, so a toast fired from an action in a sheet is hidden under it. Confirm sheet actions inside the sheet instead (the button's label or glyph turns into a tick for ~1.5 s, or a `text role="status"` line under it). Its exit animation plays on iOS and the web only; see `exact-motion` recipes "Toast".
+
+## A floating bar of your own and the keyboard
+
+The host ends the page at the top of the software keyboard (iOS `resizes-content`, Android always). A native tab bar is covered by the keys, but a bar you draw yourself (a floating capsule `position="absolute" bottom=…`, often the Android tab bar of a design) sits at the page's new bottom, so it **rides up on the keys and covers the form** being typed into. Hide it while the keys are up; `exactViewport().keyboardHeight` is above 0 exactly then:
+
+```contract
+shape Viewport
+  keyboardHeight: number
+...
+  resource media = exactViewport() as shape Viewport
+...
+    row position="absolute" left=16 right=16 bottom="calc(12px + var(--exact-owner-safe-area-inset-bottom))"
+      display=(media.keyboardHeight > 0 ? "none" : "flex")
+      ...
+```
+
+(`--exact-owner-safe-area-inset-bottom`, not `--exact-safe-area-inset-bottom`: a box that insets its own `bottom` by the plain variable reads an observation its own edge moves, which `lower-value-moves-reader` warns about.)
+
+A tick on a sheet's button, named for VoiceOver on the button itself (a native button's children are presentational):
+
+```contract
+button press=save buttonStyle="filled" testId="save" aria-label=(saved ? "Saved" : "Save")
+  if saved
+    image "symbol:checkmark"
+  else
+    text "Save"
+```
+with `haptic("success")` in `save` and `task … when saved key=saved` + `after(1500, unsave)` to put the label back.
+
+If the bar is the app's `row role="tablist"`, keep the tablist and hide it with `display="none"`, never remove it with `if` (without it the root has no tabs). Don't add a keyboard-height spacer anywhere for the same reason the bar rises: the page already ends at the keys (see `exact-motion` recipes "The keyboard").
 
 ## Edges
 

@@ -44,14 +44,14 @@ adb shell pm clear <package>          # fresh state (Exact restores the last scr
 
 ## Windows-native emulator with code in WSL
 
-The emulator runs best natively on Windows (WHPX, `-gpu host`). Keep the source and builds in WSL. Exact's own `bun exact.mjs android`, `test android`, `verify android` and `agent android` then work from WSL unchanged (verified 2026-12-05 on WSL 2 with `networkingMode=mirrored`: the exact-emoji example 8 passed in 3 runs in a row, a full app's `verify android` with 0 adb drops) when **the adb server runs on Windows and WSL's own Linux adb is only its client**:
+The emulator runs best natively on Windows (WHPX; `-gpu swiftshader_indirect` for test runs, see "GPU host degrades" below). Keep the source and builds in WSL. Exact's own `bun exact.mjs android`, `test android`, `verify android` and `agent android` then work from WSL unchanged (verified 2026-12-05 on WSL 2 with `networkingMode=mirrored`: the exact-emoji example 8 passed in 3 runs in a row, a full app's `verify android` with 0 adb drops) when **the adb server runs on Windows and WSL's own Linux adb is only its client**:
 
 ```powershell
 # Windows: an adb server of its own (5038 here, so the default 5037 is left alone), then the emulator registered with it
 $env:ADB_LOCAL_TRANSPORT_MAX_PORT='5555'          # don't grab emulators already on other servers
 & D:\Android\Sdk\platform-tools\adb.exe -P 5038 start-server
 $env:ANDROID_HOME='D:\Android\Sdk'; $env:ANDROID_AVD_HOME='D:\Android\avd'; $env:ANDROID_ADB_SERVER_PORT='5038'
-Start-Process D:\Android\Sdk\emulator\emulator.exe -ArgumentList '-avd','test35','-port','5610','-gpu','host','-no-snapshot-save','-no-boot-anim','-no-audio'
+Start-Process D:\Android\Sdk\emulator\emulator.exe -ArgumentList '-avd','test35','-port','5610','-gpu','swiftshader_indirect','-no-snapshot','-no-boot-anim','-no-audio'
 ```
 ```sh
 # WSL: Linux adb (Exact picks it from ANDROID_HOME) talking to the Windows server
@@ -64,6 +64,7 @@ bun exact.mjs android && bun exact.mjs test android      # verify android builds
 - **RAM.** Give the AVD about 6 GB (`hw.ramSize=6144`). On 2 GB the guest's `system_server` died late in `verify android` (`DeadSystemException`, `Can't find service: package`).
 - **One serial.** An emulator registered with two adb servers, or also reached with `adb connect 127.0.0.1:<port+1>`, shows up twice; the `connect` transport hangs. Always name it by its `emulator-NNNN` serial (`ANDROID_SERIAL`), and if adb loses it run `adb -s emulator-NNNN reconnect`.
 - **Emulator start.** With only `ANDROID_SDK_ROOT` set the Windows emulator fails `Broken AVD system path`: set `ANDROID_HOME` (and `ANDROID_AVD_HOME`). After `emu kill`, wait for the old qemu to exit before starting the same AVD again.
+- **GPU host degrades.** A Windows emulator started with `-gpu host` slows down after a while (seen after ~1 h of tests on one AVD and ~25 h on another): frames take seconds, every app ANRs, the launcher hangs too, and adb calls time out (`ETIMEDOUT`). It looks like an app bug and is not. Diagnose with `adb shell dumpsys gfxinfo <package>` (90th-percentile GPU time in seconds, ~4950 ms seen, instead of milliseconds) and the guest's `adb shell top -n 1` (`composer3`, the graphics allocator and `surfaceflinger` pinned near 100 % system time). For test and verify runs start the AVD with `-gpu swiftshader_indirect -no-snapshot` (software rendering; a full app's `verify android` passed 51/0 that way in ~27 min). If an AVD has degraded, restart it (`adb -s emulator-NNNN emu kill`, then start it again) before reading any failure. Keep `-gpu host` for short interactive looks, and take no frame-time numbers from a software-rendered emulator (measure on a phone, `exact-perf`).
 - **A loaded host stalls the emulator.** While builds load the host CPU, an emulator can hang on relaunch and tests time out. Quiet the host, or reboot the guest (`adb -s emulator-NNNN reboot`), before reading a failure as the app's.
 
 Without Exact's drives, install and drive with Windows adb: build the APK in WSL (`bun exact.mjs android --release --no-install --json`), copy it to a Windows drive, and `adb.exe -s emulator-5580 install -r 'D:\apk\app.apk'` (Windows programs take Windows paths). `android-ui.mjs` works with either adb, because it reads everything through `exec-out`: from WSL `ADB=adb` with `ADB_SERVER_SOCKET` set as above, or `ADB=/mnt/d/Android/Sdk/platform-tools/adb.exe`; from Windows node (Git Bash, PowerShell) `ADB='D:\Android\Sdk\platform-tools\adb.exe'`, a Windows path (`/d/Android/...` is a Git Bash path that Windows node cannot start).

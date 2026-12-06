@@ -24,14 +24,14 @@ component App
           column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="none"
             box position="absolute" inset=0 background-color="-exact-secondary-background" testId="map"
             // Top: one search capsule. One blurred surface at most over a moving map on Android.
-            row position="absolute" left="calc(var(--exact-safe-area-inset-left) + 12px)" right="calc(var(--exact-safe-area-inset-right) + 12px)" top="calc(var(--exact-safe-area-inset-top) + 8px)"
+            row position="absolute" left="calc(var(--exact-owner-safe-area-inset-left) + 12px)" right="calc(var(--exact-owner-safe-area-inset-right) + 12px)" top="calc(var(--exact-owner-safe-area-inset-top) + 8px)"
               height=48 border-radius=24 padding="0px 16px" gap=8 align-items="center"
               backgroundMaterial=(solid ? "none" : "thick") background-color=(solid ? "-exact-secondary-background" : "transparent")
               press=open("s1") -exact-press-scale=0.98 testId="search"
               image "symbol:search" aria-hidden=true color="-exact-secondary-label"
               text "Search chargers or places" color="-exact-secondary-label"
             // Right edge: one vertical control capsule, 44-pt buttons, hairline between.
-            column position="absolute" right="calc(var(--exact-safe-area-inset-right) + 12px)" top="calc(var(--exact-safe-area-inset-top) + 72px)"
+            column position="absolute" right="calc(var(--exact-owner-safe-area-inset-right) + 12px)" top="calc(var(--exact-owner-safe-area-inset-top) + 72px)"
               border-radius=22 overflow="hidden" background-color="-exact-secondary-background"
               box-shadow="0 4px 16px rgba(0,0,0,0.12)"
               button press=locate aria-label="Show my location" width=44 height=44 appearance="none"

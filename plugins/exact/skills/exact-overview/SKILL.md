@@ -27,6 +27,8 @@ UI work normally loads `exact-design` and `exact-motion` together and finishes w
 
 If a skill named here is missing from the Skill tool's list, the plugin was probably installed or updated during this session: skills installed mid-session are listed only after Claude Code restarts. Tell the user to quit and restart `claude` after `/plugin install` (or `claude plugin update`); until then, read the skill's `SKILL.md` from the plugin folder directly.
 
+**Which version is loaded?** The `Base directory for this skill:` line printed when a skill loads ends in `…/exact-skills/exact/<version>/skills/<name>`. A session started before an update keeps serving the old version's folder (the installed version in `claude plugin list` can be newer). If it is older than the installed one, tell the user to run `/reload-plugins` or restart `claude`.
+
 ## Non-negotiables
 
 1. **Look names up, don't guess.** `bun exact.mjs contract vocab <name…>` answers any tag, attribute, part, idiom or recipe (`vocab motion glass haptics edges modal`). `bun exact.mjs docs <heading words>` prints a guide section. A guessed CSS property that Exact refuses wastes a build.

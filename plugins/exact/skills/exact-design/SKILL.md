@@ -120,6 +120,7 @@ Use them by name: `font="type.title2"`, `padding="space.sm space.gutter"`, `bord
 | Offline / stale | One quiet banner or chip, the data stays usable | `exactPage().onLine` |
 | Permission | Ask in context (on the Locate tap), explain first, offer Settings when denied | `docs/recipes/permissions.md` |
 | Partial / disabled | A disabled action says why (a section `footer`) | `disabled=…` |
+| Done / saved | A short confirmation where the action was taken. Inside a sheet, confirm inside the sheet (a tick on the button for ~1.5 s, or a status line): a root-level toast draws under a native iOS sheet | `text role="status"`, `haptic("success")`; toast recipe in `exact-motion` |
 
 Collapse stacked notices into one slot, ordered by priority.
 
@@ -147,7 +148,7 @@ test "a first launch shows the welcome"
 
 ## 6. Layout patterns
 
-- **Map apps:** a full-bleed map (`-exact-safe-area="none"`, pad controls with `var(--exact-safe-area-inset-*)`), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
+- **Map apps:** a full-bleed map (`-exact-safe-area="none"`, pad controls with `var(--exact-owner-safe-area-inset-*)`), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
 - **Sheets:** a route with `navigationPresentation="modal"`, `navigationDetent`, a `header` with one heading and Close or Done. iOS draws UIKit's sheet (Liquid Glass on 26), Android an M3 bottom sheet. Don't draw your own grabber or scrim. On iOS that `header` becomes the sheet's navigation bar (heading centred as the title, the following text its subtitle, anything else pushed below), so a **designed card header** (logo, title, status, close) is a `column`, not a `header` (snippet in `references/layouts.md`).
 - **Lists:** `list appearance="auto"` for native rows, or a `scroll` of designed cards. No cards inside cards.
 - **Long lists:** `list virtualized=true estimated-item-height=…` holding **exactly one direct keyed `for`** whose row has one flow root. A second `for` in the list is refused (`lower-collection-template`); merge the data into one array or use a second list.
