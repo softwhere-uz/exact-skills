@@ -1,8 +1,14 @@
-# Evaluation results (v0.1.2, 2026-12-06)
+# Evaluation results (v0.1.3, 2026-12-06)
 
 Measured with Claude Code 2.1.337 on Windows (default model), with this plugin installed at user scope next to many unrelated plugins (a large ECC skill set and Software Mansion's `react-native-best-practices`, which competes for "Expo"/"animation" prompts).
 
 ## 1. Snippet correctness
+
+### 0.1.3
+
+`scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at 48b1b10db (2026-12-05): 4 apps compiled with 0 errors, `forma check` passed. Exact main's new `lower-value-moves-reader` lint flagged the map example's safe-area offsets; with `var(--exact-owner-safe-area-inset-*)` it has 0 warnings (the 2 `lower-list-beside-fixed` in `examples/motion-recipes` remain, as at 0.1.0). The fragments added in 0.1.3 (the tick on a sheet's button with `haptic("success")` and a `task … after(1500, …)`, the floating bar hidden on `exactViewport().keyboardHeight > 0`, `navigationDetent="fit-content large"` and `"medium fit-content"` on a sheet with a scroller, a toast faded on a leaving state) compiled together in one throwaway app (iOS + Android `app.json`) with no errors and no warnings. The keyboard, exit-animation and toast-under-sheet facts were read from Exact's host sources and docs at that commit (see CHANGELOG); the emulator GPU facts come from a test session on 2026-12-06 (a full app's `verify android` 51 passed / 0 failed on `swiftshader_indirect`). The iPhone runner's drag note is an unreproduced observation and says so.
+
+### 0.1.2
 
 Every complete example under `plugins/exact/skills/*/references/examples/` was compiled by `scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at f66615646 (2026-12-05): 4 apps compiled with 0 errors, and `forma check` passed on the design tokens. The 4 warnings (2 `lower-value-moves-reader` in `examples/map`, 2 `lower-list-beside-fixed` in `examples/motion-recipes`) are the same as at 0.1.0.
 
@@ -16,7 +22,7 @@ The `files` exclusion in `exact-packages` was checked with `npm pack --dry-run` 
 
 ## 2. Task evals (with skill vs. no skill)
 
-Not re-run for 0.1.1 or 0.1.2. Results below are from 0.1.0. The `windows-emulator-from-wsl` case's graders changed in 0.1.2 (the Windows adb server route) and have not been run.
+Not re-run for 0.1.1, 0.1.2 or 0.1.3. Results below are from 0.1.0. The `windows-emulator-from-wsl` case's graders changed in 0.1.2 (the Windows adb server route) and have not been run.
 
 Each skill has 3 eval cases in `plugins/exact/skills/<skill>/evals/` (21 in all, in the layout `claude plugin eval` reads). For 0.1.0 one case per skill was run (7 cases × 2 configurations, 1 run each) and graded against its assertions. The baseline could read the Exact docs.
 
@@ -36,6 +42,19 @@ Mean time 94 s vs 122 s, and mean tokens 71k vs 77k, with vs without the skill. 
 ## 3. Trigger eval (20 queries, `evals/trigger-queries.json`)
 
 `node evals/run-trigger.mjs --runs 3` runs `claude -p` in an empty folder and checks the first six tool calls for a Skill call to an exact-* skill. A positive passes when it loads the expected skill or `exact-overview` (the router).
+
+### 0.1.3
+
+0.1.3 changes no skill's `name` or `description` either (bodies and references only). One run of 3 × 20 on 2026-12-06 with 0.1.3 freshly installed (each `claude -p` is a new process, so it loads 0.1.3, not a cached older version):
+
+| | 0.1.2 (run 2) | 0.1.3 |
+|---|---|---|
+| All runs pass | 57/60 (95%) | 57/60 (95%) |
+| Should trigger: any exact-* skill (12 × 3) | 33/36 (92%) | 33/36 (92%) |
+| Should trigger: the expected skill itself | 28/36 (78%) | 31/36 (86%) |
+| Should not trigger (8 near-misses × 3) | 24/24 (100%) | 24/24 (100%) |
+
+No near-miss regressed (24/24 loaded no exact-* skill). The 3 failures are again the flat-sheet query that names no framework (0/3 in an empty folder, as in every release). The dark-mode palette query loaded the router `exact-overview` in 2 of 3 runs (passes).
 
 ### 0.1.2
 
