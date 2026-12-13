@@ -31,7 +31,8 @@ If a skill named here is missing from the Skill tool's list, the plugin was prob
 
 ## Non-negotiables
 
-1. **Look names up, don't guess.** `bun exact.mjs contract vocab <name…>` answers any tag, attribute, part, idiom or recipe (`vocab motion glass haptics edges modal`). `bun exact.mjs docs <heading words>` prints a guide section. A guessed CSS property that Exact refuses wastes a build.
+1. **Look names up, don't guess.** `bun exact.mjs contract vocab <name…>` answers any tag, attribute, part, idiom or recipe (`vocab motion glass haptics edges modal`). `bun exact.mjs docs <heading words>` prints a guide section. A guessed CSS property that Exact refuses wastes a build. Before touching an area (sheets, insets, glass, gestures, lists), read its section of `.exact/checkout/docs/agent-pitfalls.md` first (`grep -n '^##'` lists them: Layout, Lists and scrolling, Native presentation and navigation, Input, Driving and testing, …; about 2,900 lines, so read a section, not the file). Most "Exact bug" hunts end on a rule written there.
+   **The pinned checkout wins.** The website (`https://exact.expo.dev/llms.txt`, any page + `.md`) and its read-only MCP server follow Exact main; `claude mcp add --transport http exact-docs https://exact.expo.dev/mcp` gives `search_docs` and `get_page_markdown`. Use them to find a page, then confirm with `bun exact.mjs docs`, which reads the app's own `.exact/checkout`. When the two differ, the app's checkout is what builds; main may already have a fix or a rename worth noting.
 2. **Compile after every edit:** `bun exact.mjs contract build app.contract --json --errors-only` (`[]` means no errors). Read the warnings too. They are usually right (`lower-screen-by-state`, `lower-count-plural`, `lower-safe-area-unpadded`).
 3. **Chrome is the platform's, content is yours.** Bars, tab bars, sheets, alerts, menus and form controls stay unsaid and native. Design lives in your rows, cards, type and tokens.
 4. **No hex in rows.** A colour is a platform role (`-exact-secondary-label`) or an `app.forma` token. `bun <exact>/scripts/no-tells.mjs .` lists literal colours and sizes. Set `AccentColor` in app.forma, or Android paints the wallpaper's Material You palette.
@@ -41,7 +42,7 @@ If a skill named here is missing from the Skill tool's list, the plugin was prob
 8. **Gate motion on `prefersReducedMotion`** and glass on `prefersReducedTransparency`.
 9. **Test and verify:** `app.test.contract` with `testId`s; `bun exact.mjs verify` when features work, `verify ios` / `verify android` at the end for a phone app. Read the whole report, since findings can come with exit 0. Fix at most three rounds, then report what remains.
 10. **Judge UI on a device, not in source.** Screenshots on both platforms, light and dark, at the largest text size.
-11. **Record doc gaps:** `bun exact.mjs feedback note "<what happened>"` when a doc was wrong or a command confused you (the app's AGENTS.md asks for it).
+11. **Record doc gaps:** `bun exact.mjs feedback note "<what happened>"` when a doc was wrong or a command confused you (the app's AGENTS.md asks for it). For a page of the website, start the note with `Exact docs: <page URL>:`. Read `bun exact.mjs feedback status` first: under `never` keep nothing, under `ask` keep the diary it describes and ask the person once before anything is sent, and never change the policy or `EXACT_FEEDBACK`.
 
 ## Traps the compiler refuses (seen in real runs)
 

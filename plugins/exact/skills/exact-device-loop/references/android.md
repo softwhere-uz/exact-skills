@@ -4,7 +4,8 @@
 
 ```sh
 bun exact.mjs android                         # development build, installs on ANDROID_SERIAL
-bun exact.mjs android --run --url http://127.0.0.1:8765/   # follow `bun exact.mjs web`'s live loop (no APK rebuild per edit)
+bun exact.mjs dev --android                   # agent's fast loop: launches once, reloads each Contract/app.ts save in place, keeps state
+bun exact.mjs android --run --url http://127.0.0.1:8765/   # for a person following `bun exact.mjs web`'s live loop
 EXACT_UPDATE_TRUST=production bun exact.mjs android --release --no-install --json   # release APK (prints its path)
 bun exact.mjs verify android                  # builds, tests, checks, relaunches: read the whole report
 ```

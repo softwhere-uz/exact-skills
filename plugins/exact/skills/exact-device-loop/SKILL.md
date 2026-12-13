@@ -12,7 +12,7 @@ Design is judged on pixels from real devices. This skill gets those pixels on ev
 | You have | Build | Drive and screenshot | Reference |
 |---|---|---|---|
 | Any machine, quick look | `bun exact.mjs web` | `bun exact.mjs agent web "tap x" "screenshot .exact/a.png"` | Exact `docs/start-here.md` |
-| Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `scripts/android-ui.mjs` (adb + uiautomator), or `bun exact.mjs agent android` | `references/android.md` |
+| Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `bun exact.mjs agent android` (Exact's own driver: `tree`, `tap`, `type`, `state`, `check`, `screenshot`), or `scripts/android-ui.mjs` (adb + uiautomator) where bun or the APK's agent build is missing | `references/android.md` |
 | Windows-native emulator, code in WSL | `bun exact.mjs android` in WSL, with the **adb server on Windows** and WSL's Linux adb as its client (`ADB_SERVER_SOCKET=tcp:127.0.0.1:<port>`, `ANDROID_SERIAL=emulator-NNNN`) | Exact's `test android` / `verify android` / `agent android` work this way (verified 2026-12-05); a WSL-side adb server drops the emulator ("the app exited"). Or `scripts/android-ui.mjs` | `references/android.md` |
 | Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device` | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
 | iPhone + Linux/WSL, no Mac | `bun exact.mjs ios --device --archive x.ipa --unsigned --development`, sign with rcodesign | `pymobiledevice3` install / launch / screenshot | `references/iphone-linux.md` |
@@ -31,7 +31,18 @@ For each screen you changed, in this order:
 
 Save as `.exact/shots/<round>/<screen>-<platform>-<scheme>[-state].png`. Exact ignores `.exact/`, so shots never make a build stale. Then hand the set to `exact-polish-review`.
 
-## Android in four commands
+## Android: Exact's driver first
+
+`agent android` drives the APK `bun exact.mjs android` installed on `ANDROID_SERIAL` (it does not build: rebuild after a Contract edit). It taps by `testId`, exact text or label, reads app state (`state <name>`), and runs `check both` (light and dark findings) and `screenshot <png> compare <ref>`, the same ops as `agent web` and `agent ios`, so one recorded drive replays on every platform:
+
+```sh
+bun exact.mjs android                                   # build + install
+bun exact.mjs agent android "tap Filters" "state filters" "check both" "screenshot .exact/shots/1/filters-android-light.png"
+```
+
+Android drives refuse film (`screenshot … over … every …`); record with `adb shell screenrecord`. When bun is not where the device is (a Windows shell without WSL), use the adb script below.
+
+## Android with adb only (fallback)
 
 ```sh
 export ADB=adb                    # Windows node (Git Bash/PowerShell): ADB='D:\Android\Sdk\platform-tools\adb.exe', not /d/...
@@ -45,7 +56,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/android-ui.mjs shot .exact/shots/1/map-android-
 
 Exact exposes `aria-label` as content-description and visible text as text, so taps by label work on every build. A `testId` shows up as resource-id `<package>:id/<testId>` only for clients that ask for view ids (UI Automator's `By.res`, Maestro). Plain `uiautomator dump` may not, so prefer labels in this script.
 
-**Fast design iteration on Android:** run `bun exact.mjs web`, then `bun exact.mjs android --run --url http://127.0.0.1:<port>/`. Contract and `app.ts` edits reach the running app without rebuilding the APK. Rebuild only for manifest, asset, package or native changes.
+**Fast design iteration on Android:** `bun exact.mjs dev --android` launches the app once, then reloads each saved Contract or `app.ts` change in place and keeps its state. That is the loop for you, the agent; `bun exact.mjs web` + `android --run --url http://127.0.0.1:<port>/` is for a person following the web loop. Rebuild only for manifest, asset, package or native changes (`dev --ios` does the same on a Mac).
 
 ## iPhone from Linux/WSL (summary)
 

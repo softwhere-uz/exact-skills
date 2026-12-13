@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4 (2026-12-14)
+
+From Exact's agent resources page (https://exact.expo.dev/docs/agents) and `bun exact.mjs help agent` / `docs` at a
+2026-12-11 Exact pin.
+
+- **exact-overview:** look up an area's agent pitfalls before working in it. The website (`llms.txt`, `.md` pages)
+  and its read-only MCP server (`https://exact.expo.dev/mcp`) follow Exact main: find with them, confirm with
+  `bun exact.mjs docs` from the app's own checkout, which is what builds. Feedback notes follow
+  `feedback status` (`never` / `ask` with a diary / send) and cite the docs page URL.
+- **exact-device-loop:** `bun exact.mjs agent android` is the first Android driver (taps by testId/text/label,
+  `state`, `check both`, `screenshot … compare`, the same ops as web and iOS); the adb script is the fallback.
+  `dev --android` (reload in place, state kept) replaces `android --run --url` as the agent's fast loop; the latter
+  is for a person following `web`.
+
 ## 0.1.3 (2026-12-06)
 
 Gaps from a third milestone of a real Exact app redesign, each checked against Exact main 48b1b10db (2026-12-05):
