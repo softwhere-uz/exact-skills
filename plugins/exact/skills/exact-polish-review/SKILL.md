@@ -21,7 +21,7 @@ Collect them with `exact-device-loop`. Minimum set per changed screen:
 
 Name files `<screen>-<platform>-<scheme>[-state].png`. If a platform can't be captured, review the rest and mark that platform **INCONCLUSIVE**. A missing platform is never a pass.
 
-Also read the screen's `.contract` source and `app.forma`, so each fix can be named in Contract terms.
+Also read the screen's `.contract` source and `app.forma`, so each fix can be named in Contract terms. If a `bun exact.mjs verify ios` / `verify android` report exists, read it too (its shots are in `.exact/verify/`): unnamed controls from `tree --ax`, spills at the largest text size and the scrolling line are measured findings you can cite.
 
 ## Process
 

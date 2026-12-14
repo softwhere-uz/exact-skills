@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.5 (2026-12-14)
+
+Audit against Exact main `7702c0266` (2026-12-13), about 1,100 commits after 0.1.3's base `48b1b10db`: `docs/`,
+`scripts/help.mjs` and host sources, with the `contract` CLI built at that commit. `scripts/verify-examples.sh`
+passes (4 apps, 0 errors; the map example has 0 warnings again).
+
+- **Safe areas (breaking upstream, 2026-12-06, expo/exact#3667).** Native hosts lay each route out clear of its
+  bands, and the build refuses `-exact-safe-area`, `env(-exact-<region>-inset-*)` and `-exact-scroll-edge-effect`.
+  The map example and layouts now use `-exact-safe-area-ignore="container"` with insets captured on the route
+  (`--top="var(--exact-safe-area-inset-top)"`) and read by the controls. **Correction:** 0.1.3's
+  `var(--exact-owner-safe-area-inset-*)` without a fallback is Apple-only now (Android, Linux, Windows and the web
+  take its fallback); the FAB, toast and app-drawn bar snippets use plain offsets inside a route or a capture on the
+  root instead. New `exact-overview/references/changes.md` lists the migration (`contract migrate`) and what reads
+  differently.
+- **exact-overview:** run `contract migrate` after moving the pin; trap table: block logical sides refused but
+  inline ones admitted (`lower-logical-sides`), retired safe-area forms, `lower-route-flex`, colours in custom
+  properties (use a forma axis and `-exact-mode`), `::backdrop` opacity; `// exact-accept` and `lower-accept-unused`;
+  `verify android` now checks like `verify ios`; docs site versioned (`exact2`). New `references/testing.md`:
+  `expect name`, `hold source` / `release source`, Android `rotate` / `background`, `test web --jobs`, `--no-cache`.
+- **exact-design:** floating-control rule rewritten for content owners; routes need `position="absolute" inset=0`
+  or a definite height; lints table gains `lower-value-moves-reader` and `lower-route-flex`; iOS `backdrop-filter`
+  follows the appearance (`.dark` blur since 2026-12-09); Android menus and dialog `::backdrop` can blur;
+  `@exact/maps` mentioned for map screens.
+- **exact-motion:** `visibility` animates; layout transitions: children ride with a moving parent, shifting children
+  and neighbours need the transition too (share one `style`), native buttons animate their centre only.
+- **exact-device-loop:** `verify android` (tree, largest text, scroll probe), Android drive `rotate` and
+  `background`, `dev --ios --phone`, `--abis armeabi-v7a`.
+- **exact-perf:** Android scroll-feel probe in `verify android` (`scrolling: like Android`, `--rescroll`); transient
+  blurs (Android menus, dialog backdrops) counted.
+- **exact-packages:** void calls on `unsupported` hosts are journaled no-ops (`NotSupportedError` in `app.ts`).
+- **exact-polish-review:** read the `verify` report as measured evidence.
+
 ## 0.1.4 (2026-12-14)
 
 From Exact's agent resources page (https://exact.expo.dev/docs/agents) and `bun exact.mjs help agent` / `docs` at a

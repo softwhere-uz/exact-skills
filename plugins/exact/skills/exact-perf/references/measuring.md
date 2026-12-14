@@ -19,6 +19,10 @@ From WSL against a Windows emulator, use the Windows `adb.exe` for every step, o
 
 **A quiet host, or the numbers mean nothing.** An emulator shares the host's CPU. While builds (cargo, Gradle, another agent's emulator) load it, frame times and janky % swing widely and say nothing about the app. Measure with the host idle (check the load first, e.g. `uptime` in WSL or Task Manager on Windows), keep before/after runs under the same load, or measure on a real phone.
 
+## Exact's Android scroll probe
+
+`bun exact.mjs verify android` includes a scroll-feel probe (the Android mirror of `host/apple/feel`): `adb shell input touchscreen` swipes on the first screen's largest scrollable list while the app records Choreographer frames, Window FrameMetrics and touches, plus Exact's own work between `perf` snapshots (plan sites created, scroll handlers dispatched and committed). A `scroll=` action that commits per frame shows up there as scroll commits. It runs once per build; `--rescroll` forces another run. A busy emulator gets physics only, so read frame numbers from a phone.
+
 ## Native map views (SurfaceView) are not in gfxinfo
 
 `dumpsys gfxinfo` reports the app window's HWUI frames only. A native map (Yandex MapKit, Google Maps, Mapbox) in its default `SurfaceView` renders to a separate surface, so its frames never appear there: a pan can read "smooth" while the tiles stutter. Switching the map to a `TextureView` (needed for a `backdrop-filter` over it to blur the tiles) folds the map into the counted frames, so gfxinfo numbers before and after that switch measure different things. For the map itself:

@@ -14,7 +14,7 @@ Design is judged on pixels from real devices. This skill gets those pixels on ev
 | Any machine, quick look | `bun exact.mjs web` | `bun exact.mjs agent web "tap x" "screenshot .exact/a.png"` | Exact `docs/start-here.md` |
 | Android emulator or phone (macOS/Linux/Windows) | `bun exact.mjs android` (installs to `ANDROID_SERIAL`) or the live loop | `bun exact.mjs agent android` (Exact's own driver: `tree`, `tap`, `type`, `state`, `check`, `screenshot`), or `scripts/android-ui.mjs` (adb + uiautomator) where bun or the APK's agent build is missing | `references/android.md` |
 | Windows-native emulator, code in WSL | `bun exact.mjs android` in WSL, with the **adb server on Windows** and WSL's Linux adb as its client (`ADB_SERVER_SOCKET=tcp:127.0.0.1:<port>`, `ANDROID_SERIAL=emulator-NNNN`) | Exact's `test android` / `verify android` / `agent android` work this way (verified 2026-12-05); a WSL-side adb server drops the emulator ("the app exited"). Or `scripts/android-ui.mjs` | `references/android.md` |
-| Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device` | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
+| Mac + simulator or paired iPhone | `bun exact.mjs ios` / `ios --device`; fast loop `dev --ios` (`--phone <udid\|name>` for the iPhone) | `bun exact.mjs agent ios [--device --touch platform] "…"` | `references/ios-mac.md` |
 | iPhone + Linux/WSL, no Mac | `bun exact.mjs ios --device --archive x.ipa --unsigned --development`, sign with rcodesign | `pymobiledevice3` install / launch / screenshot | `references/iphone-linux.md` |
 
 Run long native builds in the background and wait for completion instead of polling. A first iOS build takes 10–20 minutes, later ones about 1–2.
@@ -40,7 +40,9 @@ bun exact.mjs android                                   # build + install
 bun exact.mjs agent android "tap Filters" "state filters" "check both" "screenshot .exact/shots/1/filters-android-light.png"
 ```
 
-Android drives refuse film (`screenshot … over … every …`); record with `adb shell screenrecord`. When bun is not where the device is (a Windows shell without WSL), use the adb script below.
+Android drives also take `rotate landscapeLeft` (restored when the drive ends) and `background 1000` (Home, wait, resume). They refuse film (`screenshot … over … every …`); record with `adb shell screenrecord`. When bun is not where the device is (a Windows shell without WSL), use the adb script below.
+
+`bun exact.mjs verify android` is now as thorough as `verify ios`: light and dark checks, the accessibility tree (`tree --ax`), the largest text size (fontScale 2.0, restored after) and a real-touch scroll probe that says `scrolling: like Android` or what differs. Read its whole report.
 
 ## Android with adb only (fallback)
 

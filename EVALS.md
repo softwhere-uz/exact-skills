@@ -4,6 +4,17 @@ Measured with Claude Code 2.1.337 on Windows (default model), with this plugin i
 
 ## 1. Snippet correctness
 
+### 0.1.5
+
+`scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at 7702c0266 (2026-12-13): before the
+changes the map example failed (`lower-unknown-attr`: `-exact-safe-area` retired); after them 4 apps compile with 0
+errors (map 0 warnings, motion-recipes' 2 `lower-list-beside-fixed` as before) and `forma check` passes. The new
+FAB (`bottom=16` in a route), root-captured `--foot` toast and floating bar, and the nested owner fallback compiled
+in a throwaway app with an iOS/Android/web `app.json`: no errors, no warnings. The compiler trap table was re-run
+(`xs[i]`, `-exact-red`, `max-lines`, `symbol:car`, 3D `transform`: refused; `padding-inline`: now admitted;
+`margin-block`: refused; `visibility` transition: admitted). Not run on a device for this release: the
+captured-inset layout on Android/iOS, `verify android`'s new probes, Android `rotate`/`background`.
+
 ### 0.1.3
 
 `scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at 48b1b10db (2026-12-05): 4 apps compiled with 0 errors, `forma check` passed. Exact main's new `lower-value-moves-reader` lint flagged the map example's safe-area offsets; with `var(--exact-owner-safe-area-inset-*)` it has 0 warnings (the 2 `lower-list-beside-fixed` in `examples/motion-recipes` remain, as at 0.1.0). The fragments added in 0.1.3 (the tick on a sheet's button with `haptic("success")` and a `task … after(1500, …)`, the floating bar hidden on `exactViewport().keyboardHeight > 0`, `navigationDetent="fit-content large"` and `"medium fit-content"` on a sheet with a scroller, a toast faded on a leaving state) compiled together in one throwaway app (iOS + Android `app.json`) with no errors and no warnings. The keyboard, exit-animation and toast-under-sheet facts were read from Exact's host sources and docs at that commit (see CHANGELOG); the emulator GPU facts come from a test session on 2026-12-06 (a full app's `verify android` 51 passed / 0 failed on `swiftshader_indirect`). The iPhone runner's drag note is an unreproduced observation and says so.

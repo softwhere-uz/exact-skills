@@ -36,13 +36,14 @@ An `input type="range"` is the platform slider (`UISlider` on iOS); its `input`/
 - A `select`, a search field and a 5+ option segmented control look like an unstyled Material sample next to a brand. Prefer a row with the value in `text.secondary` and a chevron that pushes a picker route, a capsule search row of your own, and chips for 4+ options.
 - Material motion is the host's: push/pop shared X axis (300 ms), tab fade-through, container transform for `navigationSource`, predictive Back, sheets 350 ms up / 200 ms down.
 - Glass on Android = tint + backdrop blur, with no refraction. Android < 12 draws the tint only, so every glass surface must read with tint alone.
+- A `role="menu"` popover with `backdrop-filter` blurs what is behind its window (expo/exact#4162, 2026-12-13); a modal `dialog`'s `::backdrop` takes `backdrop-filter` to blur the window beneath it (every host).
 
 Not built on Android (as of late 2026; check `host/android/README.md`): collapsing large top app bar, animated bar colour on scroll, centred title, overflow menu for too many bar buttons, segmented-button motion, navigation rail, continuous sheet→list scroll hand-off.
 
 ## iOS specifics
 
 - iOS 26 bars, tab bars, sheets and menus are already Liquid Glass. Leave them unsaid.
-- Your own glass: `backgroundMaterial="glass" | "glass-clear"` (iOS 26), UIKit materials `"ultra-thin" … "chrome"`, plain blurs `"dark" | "light" | "regular" | "prominent"`. `backdrop-filter` on iOS draws a fixed light material, so write `backgroundMaterial` for iPhone (it wins when both are written).
+- Your own glass: `backgroundMaterial="glass" | "glass-clear"` (iOS 26), UIKit materials `"ultra-thin" … "chrome"`, plain blurs `"dark" | "light" | "regular" | "prominent"`. `backdrop-filter` on iOS draws UIKit's system blur, `.light` or `.dark` by the appearance (since 2026-12-09; before that always `.light`, which greyed dark content); write `backgroundMaterial` for iPhone when you want a specific material (it wins when both are written).
 - No intensity knob: darken by a child filling the box with a translucent colour.
 - `glassGroup=<points>` merges and morphs glass inside it; `-exact-glass-tint` tints it.
 - More than about three header buttons overflow; put the rest in one menu button.

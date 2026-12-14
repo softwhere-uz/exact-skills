@@ -17,6 +17,7 @@ bun exact.mjs verify ios                     # tests, checks, relaunch, largest 
 - `--touch platform` sends real UIKit touches (menus, context menus, native module controls); `--timing platform` uses UIKit's real transition timing (the default is frozen).
 - Reference compare: `"screenshot .exact/x.png compare ref/x.png"` writes `x.diff.png` and a node-by-node text diff.
 - Status bar for marketing-clean shots: `xcrun simctl status_bar <udid> override --time 9:41`.
+- Fast loop: `bun exact.mjs dev --ios` reloads each Contract/`app.ts` save in place; `--phone <udid|name>` (or `EXACT_PHONE`) makes its `i` key build for and launch on a connected iPhone, which loads from `EXACT_PHONE_URL` (this loop's address on the phone's network).
 
 ## Paired iPhone
 

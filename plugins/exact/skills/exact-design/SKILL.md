@@ -148,7 +148,7 @@ test "a first launch shows the welcome"
 
 ## 6. Layout patterns
 
-- **Map apps:** a full-bleed map (`-exact-safe-area="none"`, pad controls with `var(--exact-owner-safe-area-inset-*)`), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
+- **Map apps:** a full-bleed map (`-exact-safe-area-ignore="container"` on the route, which captures `--top="var(--exact-safe-area-inset-top)"` and friends for its controls), one search capsule, at most one vertical control capsule (2 buttons), and one bottom sheet with detents (`navigationDetent="medium large"`) instead of a map/list toggle. Pins carry status, count and speed. Keep at most 2–3 blurred surfaces over a moving map on Android (`exact-perf`). Full layout in `references/layouts.md`.
 - **Sheets:** a route with `navigationPresentation="modal"`, `navigationDetent`, a `header` with one heading and Close or Done. iOS draws UIKit's sheet (Liquid Glass on 26), Android an M3 bottom sheet. Don't draw your own grabber or scrim. On iOS that `header` becomes the sheet's navigation bar (heading centred as the title, the following text its subtitle, anything else pushed below), so a **designed card header** (logo, title, status, close) is a `column`, not a `header` (snippet in `references/layouts.md`).
 - **Lists:** `list appearance="auto"` for native rows, or a `scroll` of designed cards. No cards inside cards.
 - **Long lists:** `list virtualized=true estimated-item-height=…` holding **exactly one direct keyed `for`** whose row has one flow root. A second `for` in the list is refused (`lower-collection-template`); merge the data into one array or use a second list.
@@ -167,7 +167,8 @@ column padding="space.sm space.gutter"
   button press=plan buttonStyle="filled" disabled=(not ready)
     text (ready ? "Plan route" : "Choose a destination")
 ```
-- **Floating controls:** `position="absolute"` with safe-area `calc()`, 12 from the edges, 8 apart, 44-pt targets.
+- **Floating controls:** `position="absolute"`, 12 from the edges, 8 apart, 44-pt targets. Inside an ordinary route the bands are already cleared (`bottom=16` sits above the home indicator); a control on a full-bleed route or a root-level bar offsets by an inset **captured on an ancestor** (`--foot="var(--exact-safe-area-inset-bottom)"`, then `bottom="calc(12px + var(--foot))"`). Never offset a box by its own `var(--exact-safe-area-inset-*)` (`lower-value-moves-reader`), and `var(--exact-owner-safe-area-inset-*)` is Apple-only (other hosts take its fallback). Safe areas changed on 2026-12-06: `exact-overview` `references/changes.md`.
+- **Routes:** `position="absolute" inset=0` (or a definite `height`) on every `navigationKey` route; one sized by `flex=1` scrolls on the web and grows to its content on native (`lower-route-flex`).
 - **Wide windows:** a centred column `max-width="26.25rem"`, or list and detail with `navigationSplit="split"`.
 
 ## 7. Accessibility floor (part of "premium", not an extra)
@@ -183,7 +184,7 @@ column padding="space.sm space.gutter"
 
 Identical white cards with the same soft shadow · everything at body size · accent on every value and link · grey text on colour · a header that repeats the row label · uppercase eyebrow labels on every section · cards in cards · a gradient or glass on everything · emoji or characters (★ ▦ ☏) as icons (use `symbol:` roles) · one glyph with five meanings · a centred spinner with "Loading…" · 9 floating controls on a map · a "Live" pill when nothing is wrong · Android lavender pills from dynamic colour · arrows appended to button labels.
 
-Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no logical `padding-inline/block`; `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
+Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no `padding-block`/`margin-block` (inline logical sides are fine); `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
 
 Three layout lints you will meet in designed screens:
 
@@ -192,6 +193,8 @@ Three layout lints you will meet in designed screens:
 | `lower-header-item` | error, in apps that ship iOS | Something in a route's `header` has no place in the iOS navigation bar: a filled chip or box, a styled or rotated symbol in a button, a `select`. The bar holds buttons/links of a symbol and/or text, a badge, a `role="status"` readout, one search field, one tablist, and the title's heading, subtitle and avatar | Make it one of those, or move it below the `header` into the content (a designed card header is a `column`, section 6), or `navigationBar="none"` on the route to draw the bar yourself |
 | `lower-list-beside-fixed` | warning | A box pinned above or below the route's scrolling list holds more than controls (a text, an image or a fill), so on iOS the rows stop at it in a hard line | Keep it unfilled and controls-only, or put what it says in the list (a section `header`/`footer`, the first row); see "Pinned footer action" |
 | `lower-collection-template` | error | A virtualized list holds more than one direct keyed `for`, or a `for` whose row is not one element | One keyed `for` per virtualized list, its row one flow root (wrap in a `column`); merge the arrays or use a second list |
+| `lower-value-moves-reader` | warning | A box's `top`/`bottom`/margin reads its own `var(--exact-safe-area-inset-*)`, which that offset moves | Capture the inset in a custom property on an ancestor that reaches the edge and read that (section 6) |
+| `lower-route-flex` | warning | A route sized by flex alone; native hosts lay routes out in their own block and it stops scrolling | `position="absolute" inset=0` or `height="100%"` on the route |
 
 ## 9. Done checklist
 

@@ -23,7 +23,7 @@ Name the purpose in one word (*feedback*, *orientation*, *state*, *continuity*).
 
 1. Gate and purpose (above).
 2. Pick the cheapest tool: platform default (push, sheet, tab, ripple) → `transition` on a state change → `keyframes` + `animation` → layout/exit/shared element → timelines for scroll or drag.
-3. Animate only `translate`, `scale`, `rotate`, `opacity`, colours, `box-shadow` and `filter`. Size changes go through `-exact-layout-transition`, never `width`.
+3. Animate only `translate`, `scale`, `rotate`, `opacity`, `visibility`, colours, `box-shadow` and `filter`. Size changes go through `-exact-layout-transition`, never `width`.
 4. Choose timing from the tables (springs for anything a finger moves or that can be interrupted).
 5. Press feedback at touch-down; commit on release.
 6. Haptic only where the table says.
@@ -136,7 +136,7 @@ More forms (shared elements, zoom, route parts, timelines, drag-driven, symbol e
 
 ## 6. Platform limits (design around them)
 
-- `width` and other layout properties don't interpolate. Use `-exact-layout-transition` (surfaces move and resize, children jump unscaled) or transforms. Numeric `height` does transition; `auto` needs `interpolate-size="allow-keywords"` plus border-box.
+- `width` and other layout properties don't interpolate. Use `-exact-layout-transition` or transforms. Exact lays out once at the final geometry and moves each box that carries the layout transition from its old frame; children ride with a moving parent, but a child or neighbour whose own place or size changes snaps unless it carries the transition too, so share one `style` across the resizing box, its shifting children and its neighbours (`overflow="hidden"` on a collapsing box clips fading labels). A native `button` animates only its centre. Text takes its final line breaks in the first frame. Numeric `height` does transition; `auto` needs `interpolate-size="allow-keywords"` plus border-box.
 - Native `button`s animate only opacity and transforms.
 - `-exact-exit-animation` is refused on route elements. Give exits an end (`both`). **Android, Linux and Windows refuse it at run time** (the painted hosts read the live tree, so a removed node leaves at once and the log says `-exact-exit-animation: refused on <host>`); iOS and the web play it. Where the exit matters on Android, keep the node mounted and fade it on a leaving state, then remove it. The motion recipe asks for literal exit and layout bindings on the web JS target. A computed one still removes the row there, so check that the animation actually plays on the web.
 - `::view-transition-new/old` route parts are refused on modal sheets and on routes with a literal `navigationSource`. Tab switches keep the platform's motion. Leave most routes on the platform push/pop.
@@ -160,7 +160,7 @@ More forms (shared elements, zoom, route parts, timelines, drag-driven, symbol e
 - Press look: `"tap row down" "screenshot p.png" "tap up"`.
 - Feel is judged on a real device in a release build, the slowest one you support. Slow it down in your head: if a 3× slower version would look wrong, it is wrong.
 
-Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no logical `padding-inline/block`; `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
+Before you call an edit done, compile it (`bun exact.mjs contract build app.contract --json --errors-only`). The usual refusals: `xs[i]` → `xs.at(i)`; colour roles are `-exact-system-red` and friends, not `-exact-red`; no `padding-block`/`margin-block` (inline logical sides are fine); `line-clamp` not `max-lines`; the first component in a file is the root and takes no props; symbol roles are a fixed list (`contract vocab symbol`), so `symbol:car` fails. The full table is in `exact-overview`.
 
 ## 9. Never ship
 

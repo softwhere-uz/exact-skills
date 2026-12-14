@@ -56,6 +56,7 @@ my-package/
 - View props must be declared. Undeclared attributes fail with `lower-native-attr`. A prop named like a layout attribute (`width`, `padding`, `flex`) is refused (`bake-view-prop-layout`), so pick another name (exact-glass uses `blurRadius`, because `blur` clashes with the blur event).
 - `"displayed": true` makes the host call `displayed(id, shown, origin)`; `"binds": true` on a prop calls `bound(id, prop, origin)`.
 - A source with no implementation on a host answers its `substitute.default`. List `"web"` in `substitute.unsupported` to fail with `NotSupportedError` instead.
+- A **call that returns nothing** (`setAppShortcuts`, `requestReview`) on a host the package marks `unsupported` does nothing and says so once in the journal (not a refusal); its `app.ts` promise rejects with `NotSupportedError`. A call that returns a value fails there, so ship a status source apps can read before showing the control (`if alarmState.available`). Exact's `docs/modules.md` (2026-12 at `7702c0266`).
 - Config: the app supplies values in `app.json` `packages.<name>.<target>`, with secrets as `{ "env": "VAR" }`. Every value ships inside the binary, so restrict vendor keys by package/bundle id.
 
 ## Implementations

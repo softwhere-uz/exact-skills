@@ -5,19 +5,21 @@ Every snippet here comes from `examples/` (complete apps that compile with `cont
 ## Map home (Apple Maps / Google Maps pattern)
 
 ```contract
-column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="none"
+column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area-ignore="container"
+  --top="var(--exact-safe-area-inset-top)" --left="var(--exact-safe-area-inset-left)"
+  --right="var(--exact-safe-area-inset-right)"
   box position="absolute" inset=0 testId="map"          // the map view (a package's native view)
   // Top: one search capsule. Solid when Reduce Transparency is on.
-  row position="absolute" left="calc(var(--exact-owner-safe-area-inset-left) + 12px)"
-    right="calc(var(--exact-owner-safe-area-inset-right) + 12px)" top="calc(var(--exact-owner-safe-area-inset-top) + 8px)"
+  row position="absolute" left="calc(var(--left) + 12px)"
+    right="calc(var(--right) + 12px)" top="calc(var(--top) + 8px)"
     height=48 border-radius=24 padding="0px 16px" gap=8 align-items="center"
     backgroundMaterial=(solid ? "none" : "thick") background-color=(solid ? "-exact-secondary-background" : "transparent")
     press=open("s1") -exact-press-scale=0.98 testId="search"
     image "symbol:search" aria-hidden=true color="-exact-secondary-label"
     text "Search chargers or places" color="-exact-secondary-label"
   // Right edge: one control capsule, 44-pt buttons, a hairline between.
-  column position="absolute" right="calc(var(--exact-owner-safe-area-inset-right) + 12px)"
-    top="calc(var(--exact-owner-safe-area-inset-top) + 72px)" border-radius=22 overflow="hidden"
+  column position="absolute" right="calc(var(--right) + 12px)"
+    top="calc(var(--top) + 72px)" border-radius=22 overflow="hidden"
     background-color="-exact-secondary-background" box-shadow="0 4px 16px rgba(0,0,0,0.12)"
     button press=locate aria-label="Show my location" width=44 height=44 appearance="none"
       -exact-press-haptic="impact-light" testId="locate"
@@ -28,7 +30,8 @@ column navigationKey=`${e.id}` position="absolute" inset=0 -exact-safe-area="non
 ```
 
 Rules:
-- `-exact-safe-area="none"` lets the map reach every edge. Pad every control with `var(--exact-owner-safe-area-inset-*)` (the build warns `lower-safe-area-unpadded` otherwise). A box that offsets its own `top`/`left`/`right`/`bottom` by the plain `var(--exact-safe-area-inset-*)` now warns `lower-value-moves-reader` (it reads an observation its own edge moves); the `owner` variant is the raw value and passes both lints.
+- `-exact-safe-area-ignore="container"` lets the map reach every edge (it replaced `-exact-safe-area="none"`, refused since 2026-12-06; `bun exact.mjs contract migrate` rewrites it). The route, whose box now reaches the bands, captures its insets as `--top`/`--left`/`--right`, and the controls read those. A box that offsets its own `top`/`left`/`right` by `var(--exact-safe-area-inset-*)` warns `lower-value-moves-reader` (it reads an observation its own edge moves), and `var(--exact-owner-safe-area-inset-*)` is Apple-only now (Android takes its fallback), so capture on the route as here. Compiles with 0 warnings at Exact `7702c0266`.
+- Exact ships `@exact/maps` (`exact-map`: MapKit on Apple, the Maps SDK on Android, raster tiles on the web; `MapMarker` with a `badge` pill) when a vendor SDK package is not required.
 - Chrome budget: search (with a filter button inside its end), one quick-filter chip row, one control capsule, the sheet. Anything else goes in the sheet.
 - Leave the map vendor's logo its own clear corner.
 - Open the camera on the person's location at street-level zoom, not on the whole country.
@@ -124,14 +127,15 @@ Add a shimmer sweep from `exact-motion` if loads take longer than about 400 ms.
 ## Floating button over a scroller
 
 ```contract
-button press=add buttonStyle="filled" position="absolute" right=16
-  bottom="calc(16px + var(--exact-owner-safe-area-inset-bottom))" testId="add"
+button press=add buttonStyle="filled" position="absolute" right=16 bottom=16 testId="add"
   text "Add"
 ```
 
+Inside an ordinary route the host already lays content out clear of the home indicator and bars, so plain `bottom=16` is right; adding the inset there adds 0 (or warns `lower-value-moves-reader`).
+
 ## Toast (no host has one)
 
-A root child after the page: `backgroundMaterial="thin"`, a soft shadow, `pointer-events="none"`, `aria-live="polite"`, cleared by a `task` with `after(2000, hide)`. In a tab app, offset by `calc(6rem + env(safe-area-inset-bottom))`.
+A root child after the page: `backgroundMaterial="thin"`, a soft shadow, `pointer-events="none"`, `aria-live="polite"`, cleared by a `task` with `after(2000, hide)`. Offset it by the band captured on the full-height root that holds both the page and the toast: `--foot="var(--exact-safe-area-inset-bottom)"` there, `bottom="calc(6rem + var(--foot))"` on the toast in a tab app. (`env(safe-area-inset-bottom)` is the document's inset on native, 0 under the default `viewport-fit`.)
 
 Root children paint over the routes and native bars, **not over a native sheet**: on iOS a modal route is UIKit's sheet, presented above the whole page, so a toast fired from an action in a sheet is hidden under it. Confirm sheet actions inside the sheet instead (the button's label or glyph turns into a tick for ~1.5 s, or a `text role="status"` line under it). Its exit animation plays on iOS and the web only; see `exact-motion` recipes "Toast".
 
@@ -145,12 +149,14 @@ shape Viewport
 ...
   resource media = exactViewport() as shape Viewport
 ...
-    row position="absolute" left=16 right=16 bottom="calc(12px + var(--exact-owner-safe-area-inset-bottom))"
-      display=(media.keyboardHeight > 0 ? "none" : "flex")
-      ...
+    column width="100%" height="100%" --foot="var(--exact-safe-area-inset-bottom)"   // the full-height root
+      main …                                                                        // the routes
+      row position="absolute" left=16 right=16 bottom="calc(12px + var(--foot))"
+        display=(media.keyboardHeight > 0 ? "none" : "flex")
+        ...
 ```
 
-(`--exact-owner-safe-area-inset-bottom`, not `--exact-safe-area-inset-bottom`: a box that insets its own `bottom` by the plain variable reads an observation its own edge moves, which `lower-value-moves-reader` warns about.)
+(The inset is captured on the root and read by the bar. A box that insets its own `bottom` by `var(--exact-safe-area-inset-bottom)` reads an observation its own edge moves (`lower-value-moves-reader`), and `var(--exact-owner-safe-area-inset-bottom)`, which 0.1.3 suggested, is Apple-only since 2026-12-06: Android takes its fallback.)
 
 A tick on a sheet's button, named for VoiceOver on the button itself (a native button's children are presentational):
 

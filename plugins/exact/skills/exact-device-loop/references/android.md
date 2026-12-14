@@ -7,10 +7,13 @@ bun exact.mjs android                         # development build, installs on A
 bun exact.mjs dev --android                   # agent's fast loop: launches once, reloads each Contract/app.ts save in place, keeps state
 bun exact.mjs android --run --url http://127.0.0.1:8765/   # for a person following `bun exact.mjs web`'s live loop
 EXACT_UPDATE_TRUST=production bun exact.mjs android --release --no-install --json   # release APK (prints its path)
-bun exact.mjs verify android                  # builds, tests, checks, relaunches: read the whole report
+bun exact.mjs verify android                  # builds, tests, checks light/dark, tree --ax, largest text, scroll probe, relaunches
+bun exact.mjs android --abis arm64-v8a,x86_64 # ABIs: arm64-v8a (default), x86_64, armeabi-v7a
 ```
 
-`test android` and `agent android` drive the APK that `bun exact.mjs android` built and installed. They do not build, so rebuild after a Contract edit. Android drives refuse film (`screenshot … over … every …`); use `--live` and `adb shell screenrecord`.
+`verify android` (since 2026-12-08) reads each screen's accessibility tree, re-reads at the largest text size (in-process fontScale 2.0, 32 dp body) and plays real touches on the first screen's long list once per build: `scrolling: like Android`, or a finding per metric with the cause (`--rescroll` measures again, `--json` for tools). A busy emulator gets physics only.
+
+`test android` and `agent android` drive the APK that `bun exact.mjs android` built and installed. They do not build, so rebuild after a Contract edit. The APK runs at the device's size and skips tests that set `size`. `rotate <orientation>` and `background <ms>` work in tests and drives. Android drives refuse film (`screenshot … over … every …`); use `adb shell screenrecord`.
 
 Launch without the agent: `adb shell monkey -p <package> -c android.intent.category.LAUNCHER 1`. Package and activity: `adb shell dumpsys window | grep mCurrentFocus`.
 
