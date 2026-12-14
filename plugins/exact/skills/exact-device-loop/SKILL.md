@@ -26,7 +26,7 @@ For each screen you changed, in this order:
 1. Reach it from launch with recorded steps (taps by label or `testId`), so the next round lands on the same screen.
 2. Shoot light, then dark (Android: `adb shell cmd uimode night yes|no`; iOS: Settings or `prefer prefers-color-scheme dark` in an agent drive).
 3. Shoot every designed state you can reach (empty, error, loading via a slow or failed source in a test drive).
-4. One shot at the largest text size (Android: `adb shell settings put system font_scale 1.3`, restore `1.0`; iOS: `verify ios` covers it, or Settings → Accessibility).
+4. One shot at the largest text size (Android: `adb shell settings put system font_scale 2.0`, the largest Android 14 allows and what `verify android` uses, restore `1.0`; iOS: `verify ios` covers it, or Settings → Accessibility; an iPhone from Linux: `references/iphone-linux.md`).
 5. If motion changed: a pressed shot (`tap x down` / `screenshot` / `tap up` in agent drives) or a screen recording (`adb shell screenrecord`).
 
 Save as `.exact/shots/<round>/<screen>-<platform>-<scheme>[-state].png`. Exact ignores `.exact/`, so shots never make a build stale. Then hand the set to `exact-polish-review`.
@@ -42,7 +42,7 @@ bun exact.mjs agent android "tap Filters" "state filters" "check both" "screensh
 
 Android drives also take `rotate landscapeLeft` (restored when the drive ends) and `background 1000` (Home, wait, resume). They refuse film (`screenshot … over … every …`); record with `adb shell screenrecord`. When bun is not where the device is (a Windows shell without WSL), use the adb script below.
 
-`bun exact.mjs verify android` is now as thorough as `verify ios`: light and dark checks, the accessibility tree (`tree --ax`), the largest text size (fontScale 2.0, restored after) and a real-touch scroll probe that says `scrolling: like Android` or what differs. Read its whole report.
+`bun exact.mjs verify android` is now as thorough as `verify ios`: light and dark checks, the accessibility tree (`tree --ax`), the largest text size (fontScale 2.0, restored after) and a real-touch scroll probe that says `scrolling: like Android` or what differs. Read its whole report. Use it as the Android gate before a PR: `verify android --json`, saved beside the round's screenshots (`.exact/shots/<round>/verify-android.json`). It does not pan a native map or drag a sheet; measure those with `exact-perf`.
 
 ## Android with adb only (fallback)
 

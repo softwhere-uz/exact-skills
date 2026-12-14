@@ -62,6 +62,10 @@ Optionally add a `UserPromptSubmit` hook that reminds the model when a prompt me
 EXACT=~/src/exact scripts/verify-examples.sh
 ```
 
+Examples without their own `app.json` get one naming iOS, Android and the web (`EXACT_TARGETS="ios android"` narrows
+it), because the compiler checks an app only for the targets its manifest ships: without one, iOS-only refusals such
+as `lower-header-item` never fire.
+
 Evals live beside each skill (`plugins/exact/skills/<skill>/evals/<case>/`, the layout `claude plugin eval` reads), and the trigger set is `evals/trigger-queries.json`. Results for the current release are in [EVALS.md](EVALS.md).
 
 ## Credits

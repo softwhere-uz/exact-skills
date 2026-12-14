@@ -68,6 +68,11 @@ Each `<platform>/exact.json` is `"kind": "implementation"`, `"implements": "my-p
 - **Web:** `export const roster = { 'my-view': { view: MyView } }` and `export function implementation({ changed, config, development })` returning the source functions.
 
 **Touch on Android:** a hosted `View` gets `dispatchTouchEvent`. A drag past slop on an enclosing scroller's axis cancels it. Call `parent.requestDisallowInterceptTouchEvent(true)` on down to own a pan (maps do), or override `dragAxes(view)` to claim one axis.
+**Cost of a native view (seen in a real map package):**
+- Props are JSON that the Android host re-parses on every paint touching the view and the runner re-parses every turn (expo/exact `7702c0266`). Keep them small: styling, the selection, a version counter. Ship a data set (markers, a route) through a function call the module keeps, not as a prop: a ~330 KB `markers` prop cost 10–30 ms a frame on Android.
+- Share bitmaps: one image per distinct look, added in batches. One `ImageProvider` per placemark made a clustered Yandex layer of ~1,900 points draw nothing.
+- Go idle: no timers, polls or `PixelCopy` readbacks while the input is unchanged or the view is covered or backgrounded, and never recycle a bitmap a `PixelCopy` may still write into (a native crash, then an ANR).
+
 **Accessibility:** a native view is one element under its box's `aria-label` with its `role`'s traits, unless it exposes its own `accessibilityElements`.
 **Apple host limits:** Info.plist keys, entitlements and app-delegate calls come only from Exact's closed allow-lists (`plistKeys`); ask upstream for a new entry.
 
@@ -140,3 +145,4 @@ Export it in `package.json` (`"./glass": "./glass.contract"`); apps write `use G
 - [ ] Example app builds from the packed tarball on each claimed platform; screenshots in `docs/`.
 - [ ] `test/checklist.md` has dated device results; README lists verified vs unverified platforms.
 - [ ] No secrets in the repo; config keys via `env`.
+- [ ] View props stay small (no data sets); the view does no work while idle (Perfetto or `dumpsys gfxinfo` over 30 s idle).

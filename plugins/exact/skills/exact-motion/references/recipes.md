@@ -61,6 +61,17 @@ column id="sheet" height=px min-height=160 max-height="calc(100% - var(--exact-s
   list heightDragFor="sheet" heightrelease=snap keyboardDismissMode="on-drag" flex=1 min-height=0
 ```
 
+**A blurred sheet that still drags on iOS.** A blur `backgroundMaterial` (anything but `glass`/`glass-clear`) on a box that also clips (`overflow="hidden"` or `clip` on both axes) moves the box's children into the material's `UIVisualEffectView`, which takes no input, and Exact's swipe/drag eligibility walks up through it and refuses (`SwipeInput.allows`; seen in a real app, still so at `7702c0266`). Clip with the sheet, blur with a sibling layer under the content:
+
+```contract
+column id="sheet" ... height=px box-sizing="border-box" border-radius="20px 20px 0px 0px" overflow="hidden"
+  box position="absolute" inset=0 backgroundMaterial="regular" pointer-events="none" aria-hidden=true
+  scroll heightDragFor="sheet" heightrelease=snap flex=1 min-height=0
+    ...
+```
+
+Where the drag may start (iOS): a `list`/`scroll` handle takes a drag that starts on a pressable row (since expo/exact#3926, 2026-12-12); any other handle refuses a drag that starts on a `press`, a field or a sideways scroller inside it. Android's painted host already passes presses for list handles. On Android a sheet drag still paints only every second or third touch sample until expo/exact#3907 lands (open at `7702c0266`): it reads less smooth than iOS, and that is Exact's to fix (`exact-perf`).
+
 Velocity ≥ 250 pt/s goes to the next stop in its direction, otherwise the nearest (measured against UIKit). A contact expands the sheet, then scrolls the list. Use this for a map's peek/half/full results sheet that must leave the map interactive. A modal route covers the map's input.
 
 **The keyboard.** The host shrinks the route above the software keyboard, so a sheet with a fixed height (or a fixed `max-height` such as 480) that holds a search field slides its top off the screen when the iOS keyboard opens. Cap it relative to the route instead: `max-height="calc(100% - var(--exact-safe-area-inset-top) - 12px)"` (compiles as written), and keep the snap stops as they are; the cap wins while the keyboard is up. Put `keyboardDismissMode="on-drag"` on the sheet's `list`/`scroll` so dragging the results puts the keyboard away (`"interactive"` lets a drag that reaches the keyboard pull it down; Android 10 just dismisses). Without it a drag leaves the keyboard up, as a hand-built UIKit list does. A Done button that calls `blur()` covers the rest (`contract vocab keyboard-and-focus`).

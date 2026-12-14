@@ -45,6 +45,8 @@ Also read the screen's `.contract` source and `app.forma`, so each fix can be na
 
 **Content**: real, cleaned data (no raw quotes, ALL CAPS, codes, emoji); copy in the user's words with sentence case; CTAs say what happens; errors say how to fix; status shown only when it matters.
 
+**Large text and long languages**: at the largest size body text wraps (never clipped), while glyphs and one-line chrome in fixed 44-pt controls stay inside them (fix: `font-size="min(<style>, Npx)"` on that chrome only); a word cut by an edge fade or ellipsis that changes meaning ("Ultra 150+" read as "Ultra 15") in the longest shipped language (often Russian or German) is P1.
+
 **States**: loading looks like the content (skeleton), empty has a next step, error has Retry, permission is asked in context.
 
 **Platform**: native bars, sheets, back, tab bar; Android has no stock Material samples (filled underline fields, exposed dropdowns, gap-only grouped lists); iOS has no Android idioms (FAB, ripple, left-aligned toolbar icons) and vice versa; safe areas respected; the map vendor's logo has its own corner.

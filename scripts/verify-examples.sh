@@ -11,6 +11,7 @@ if [ -z "$contract" ] || [ ! -x "$contract" ]; then
   exit 2
 fi
 [ -n "$exact" ] && echo "Exact: $(git -C "$exact" log -1 --format='%h %cs' 2>/dev/null || echo "$exact")"
+echo "Targets: ${EXACT_TARGETS:-ios android web} (examples without their own app.json)"
 
 fail=0
 work="$(mktemp -d)"
@@ -19,6 +20,14 @@ for app in "$root"/plugins/*/skills/*/references/examples/*/; do
   name="${app#"$root"/plugins/}"
   dir="$work/$(echo "$name" | tr '/' '_')"
   mkdir -p "$dir" && cp -R "$app". "$dir"/
+  # The compiler checks an app only for the targets its app.json ships (none without one), so an example with no
+  # manifest gets one naming iOS, Android and the web: target-gated lints (`lower-header-item` for iOS, Apple-only
+  # reads, web-unavailable reads) then run as they would in a real phone app. EXACT_TARGETS="ios android" narrows it.
+  if [ ! -f "$dir/app.json" ]; then
+    hosts=""
+    for t in ${EXACT_TARGETS:-ios android web}; do hosts="$hosts${hosts:+, }\"$t\": {}"; done
+    printf '{ "name": "Example", "id": "dev.exactskills.example", "app": { "id": "dev.exactskills.example", "name": "Example" }, "host": { %s } }\n' "$hosts" > "$dir/app.json"
+  fi
   out="$( (cd "$dir" && "$contract" build app.contract --json) 2>&1)"
   errors="$(printf '%s' "$out" | grep -o '"severity":"error"' | wc -l | tr -d ' ')"
   warnings="$(printf '%s' "$out" | grep -o '"severity":"warning"' | wc -l | tr -d ' ')"

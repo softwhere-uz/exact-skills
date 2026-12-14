@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.6 (2026-12-14)
+
+Expo/exact `origin/main` was still `7702c0266` (no commits since 0.1.5's audit) and `rules/DEFERRED.md` is unchanged
+since 2026-11-27, so this release re-checks 0.1.5 against host sources at that commit and adds pitfalls from a real
+Exact app's December work, each confirmed still true at `7702c0266`. `scripts/verify-examples.sh` passes (4 apps,
+0 errors; now with an iOS/Android/web `app.json`).
+
+- **verify-examples.sh:** an example without an `app.json` gets one shipping iOS, Android and the web
+  (`EXACT_TARGETS` narrows it). Without a manifest the compiler checks no target, so iOS-only refusals such as
+  `lower-header-item` never fired in our checks.
+- **exact-motion:** iOS drags that never start: a drag beginning on a `press`, a field or a nested scroller is
+  refused, except on a `list`/`scroll` handle since expo/exact#3926 (2026-12-12); a blur `backgroundMaterial` on a
+  clipping box (`overflow="hidden"`) hosts its children in a non-interactive `UIVisualEffectView` and refuses every
+  drag and swipe inside (recipe: the material as its own `pointer-events="none"` layer). Android reduced motion
+  follows the animator duration scale. Width-changing chips: keep the width constant instead of a layout transition.
+- **exact-perf:** large package-view props are re-parsed per paint (Android) and per turn (runner): a ~330 KB markers
+  prop cost 10–30 ms a frame. Android sheet drags paint every 2nd–3rd sample until expo/exact#3907 lands (open).
+  Package views that copy pixels while idle. x86_64 emulators run arm64 builds under translation: build
+  `--abis x86_64` before measuring. `verify android --json` as the list gate, kept with the PR's screenshots.
+- **exact-packages:** cost of a native view (small props, shared bitmaps, idle at zero work, no recycling a bitmap a
+  `PixelCopy` still writes); a done-checklist line.
+- **exact-design:** cap fixed-size chrome at the largest text (`font-size="min(-exact-body, 24px)"`), never body text;
+  an iOS footer in the flow fades rows with `mask-image`; forma has no `backdrop-filter` kind (blur stays literal);
+  test the in-between data states.
+- **exact-overview:** moving the pin is a migration: diff `scripts/help.mjs`, the "Since <date>" lines and new
+  `agent-pitfalls.md` entries, `contract migrate`, before/after screenshots (`references/changes.md`).
+  `references/testing.md` gains parsed test recipes: `hold source` (named by the source function), `hold fetch`,
+  `background`, `keyboard height`, `expect name` for icon-only buttons.
+- **exact-device-loop:** largest Android text is `font_scale 2.0` (was 1.3); `verify android --json` gate; Windows
+  excluded port ranges, the emulator GNSS HAL deadlock, ARM translation on x86_64 emulators; iPhone from Linux:
+  Dynamic Type and network conditions through `pymobiledevice3` (held only while stdin is open), kill the app before an
+  install that hangs.
+- **exact-polish-review:** a large-text and long-language check (capped chrome, meaning-changing truncation).
+
 ## 0.1.5 (2026-12-14)
 
 Audit against Exact main `7702c0266` (2026-12-13), about 1,100 commits after 0.1.3's base `48b1b10db`: `docs/`,

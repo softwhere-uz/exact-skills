@@ -51,6 +51,9 @@ pymobiledevice3 developer dvt screenshot --udid <UDID> shot.png
 - `launch-application --console` can fail with 10002. Launch without it.
 - iOS 17+ developer services make their own no-root userspace tunnel: no tunneld or sudo needed.
 - Dark mode / text size: set them on the phone (Settings), or tap Settings with the runner below.
+- **Largest text without Settings:** `sleep 45 | pymobiledevice3 developer accessibility settings set DYNAMIC_TYPE 1.0 --udid <UDID> &` (1.0 = AX5, 0.818 = AX3, 0.2727 = default). The value holds only while that command's stdin stays open (from PowerShell with no stdin it ends at once), so shoot inside the window and navigate there while it holds (a relaunch does not restore pushed routes). Never run two at once: overlapping sessions restore each other's value and can leave the phone at AX5; `pymobiledevice3 developer accessibility settings reset` puts it back.
+- **Offline / bad network:** `( sleep 120 | pymobiledevice3 developer dvt condition set SlowNetwork100PctLoss --udid <UDID> ) &`, same stdin rule.
+- **Before installing, kill the running app** if an install hangs after "Upload complete": `pymobiledevice3 developer dvt proclist` → `developer dvt kill <pid>`; the install then finishes in seconds.
 - **SpringBoard alerts first.** A freshly installed build can launch under a system alert ("Finish Setting Up iPhone", Apple ID or update prompts, a permission request). Look at the first screenshot before trusting it; dismiss the alert with the runner's `alert` (prints title and buttons) then `accept`/`deny` or a tap on its button, or by hand on the phone, then relaunch and shoot again.
 
 ## 4. Taps inside the app (advanced)

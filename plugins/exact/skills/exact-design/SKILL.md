@@ -122,7 +122,7 @@ Use them by name: `font="type.title2"`, `padding="space.sm space.gutter"`, `bord
 | Partial / disabled | A disabled action says why (a section `footer`) | `disabled=…` |
 | Done / saved | A short confirmation where the action was taken. Inside a sheet, confirm inside the sheet (a tick on the button for ~1.5 s, or a status line): a root-level toast draws under a native iOS sheet | `text role="status"`, `haptic("success")`; toast recipe in `exact-motion` |
 
-Collapse stacked notices into one slot, ordered by priority.
+Collapse stacked notices into one slot, ordered by priority. Test the in-between states too (one source answered, the other still out; a fetch held): `hold source` / `hold fetch` recipes in `exact-overview` `references/testing.md`.
 
 **A first-run screen and tests.** A welcome or onboarding screen that shows until a persisted flag is set covers every screen a test expects, so every test fails at its first step. Seed the flag with a `stored` launch line in each test (each test has its own store); leave it out only in the welcome's own tests:
 
@@ -174,6 +174,7 @@ column padding="space.sm space.gutter"
 ## 7. Accessibility floor (part of "premium", not an extra)
 
 - Dynamic Type: styles and `rem`. Check at the largest size (`verify` does this). Allow wrapping and keep the trailing chevron.
+- Fixed-size chrome (a glyph in a 44-pt map button, a one-line search capsule, a tab label) caps its growth instead: `font-size="min(-exact-body, 24px)"` on the glyph or text. Body copy is never capped; it wraps.
 - Targets 44×44 pt (48 dp on Android). Grow small icons with `-exact-hit-slop="8px"` on the button, not the image.
 - Contrast: 4.5:1 text, 3:1 large text and UI. `pair=` + `forma check`; `check both` in a drive.
 - `aria-label` on every icon-only button; `aria-hidden=true` on decorative symbols beside text that says the same.

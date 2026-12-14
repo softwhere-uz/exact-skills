@@ -4,6 +4,20 @@ Measured with Claude Code 2.1.337 on Windows (default model), with this plugin i
 
 ## 1. Snippet correctness
 
+### 0.1.6
+
+`scripts/verify-examples.sh` (now giving each example an iOS/Android/web `app.json`) with the `contract` CLI at Exact
+`main` 7702c0266: 4 apps, 0 errors (motion-recipes' 2 `lower-list-beside-fixed` as before), `forma check` passes.
+A throwaway check showed the manifest matters: a filled box in a route `header` is `lower-header-item` with it and
+nothing without it. New fragments compiled with 0 errors and 0 warnings in one app with that manifest: the sheet
+with its material on a `pointer-events="none"` sibling layer and a `scroll heightDragFor` handle, `font-size="min(-exact-body, 24px)"`
+on a symbol and `min(-exact-headline, 28px)` on a heading, `mask-image` on a `scroll`. `forma check` refuses
+`blur.menu: backdrop-filter = blur(24px)` (`forma-syntax`). The `references/testing.md` recipes parse with
+`contract test --app` against an app declaring the `stationList` source (`hold source` with a resource name instead
+fails `test-source-fault`). The iOS material and press-boundary rules, the Android props decode, the painted
+`record_pan_sample` hold refusal (#3907) and Android reduced motion were read in host sources at 7702c0266. Not run on
+a device for this release; the pymobiledevice3 and emulator notes come from a real app's sessions (2026-12-04 to 12).
+
 ### 0.1.5
 
 `scripts/verify-examples.sh` with the `contract` CLI built from Exact `main` at 7702c0266 (2026-12-13): before the

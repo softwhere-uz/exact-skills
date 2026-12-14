@@ -1,5 +1,20 @@
 # Exact changes that break or change apps (December 2026)
 
+## Moving the pin is a migration, not a bump
+
+Exact main moves fast (often 100+ commits a day), and a change can shift layout without failing a build (the
+2026-12-06 safe-area change moved floating chrome silently). For each pin move:
+
+1. Note both commits: `git -C .exact/checkout rev-parse --short HEAD` before and after `bun exact.mjs update`.
+2. Read what changed, cheapest first (in `.exact/checkout`):
+   - `git diff <old> <new> -- scripts/help.mjs`: new verbs, flags and drive/test ops;
+   - `git diff <old> <new> -- docs/start-here.md | grep '^+.*Since'`: the dated "Since <date> the build refuses …" lines;
+   - `git diff -U0 <old> <new> -- docs/agent-pitfalls.md | grep '^+'`: only the new pitfalls.
+3. `bun exact.mjs contract migrate <file>` on every `.contract`, then build and read every new warning.
+4. Screenshot every screen on both platforms before and after (same data, `pm clear` / test store; `exact-device-loop`)
+   and compare them; anything positioned by an inset (map controls, FAB, toast, a bar you draw) first.
+5. Run the full test suites and `verify ios` / `verify android`, then record the new pin and what moved in the PR.
+
 Checked against expo/exact main `7702c0266` (2026-12-13) with its `contract` CLI. When an app's pin moves past
 one of these, run `bun exact.mjs contract migrate app.contract` (each `.contract`), build, and fix what it names.
 The app's own `.exact/checkout/docs/start-here.md` lists the dated ones ("Since <date> the build refuses …").

@@ -98,6 +98,7 @@ A brand face: `family.text = "InterVariable", system-ui` and `type.body = -exact
 - Hairlines are translucent ink (8% light, 8% white dark) so they work on any surface.
 - Status: 3–4 hues max, spread in lightness so they survive colour blindness, always with a glyph or word.
 - Maps and photos that do not follow the scheme get `scheme=fixed` tokens, or `color-scheme="dark"` on the subtree.
+- Glass and menus: forma has no `backdrop-filter` kind (`blur.menu: backdrop-filter = blur(24px)` fails `forma-syntax: backdrop-filter is not a kind`, checked at `7702c0266`). Keep the translucent ground as a colour token (`surface.menu = light-dark(#FFFFFFB3, #2C2F35C7)`) and write the blur literally (`backdrop-filter="blur(24px)"`) in one shared component.
 
 ## 5. Modes (Dim / Black)
 

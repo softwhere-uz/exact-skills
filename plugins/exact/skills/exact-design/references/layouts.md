@@ -133,6 +133,8 @@ button press=add buttonStyle="filled" position="absolute" right=16 bottom=16 tes
 
 Inside an ordinary route the host already lays content out clear of the home indicator and bars, so plain `bottom=16` is right; adding the inset there adds 0 (or warns `lower-value-moves-reader`).
 
+A footer action that sits in the flow after its `scroll` (not floating) gets no visible iOS scroll-edge effect of its own. Fade the rows into it on the scroller instead: `mask-image="linear-gradient(to top, transparent 0px, #000 16px)"` on the `scroll` (compiles; seen working on an iPhone).
+
 ## Toast (no host has one)
 
 A root child after the page: `backgroundMaterial="thin"`, a soft shadow, `pointer-events="none"`, `aria-live="polite"`, cleared by a `task` with `after(2000, hide)`. Offset it by the band captured on the full-height root that holds both the page and the toast: `--foot="var(--exact-safe-area-inset-bottom)"` there, `bottom="calc(6rem + var(--foot))"` on the toast in a tab app. (`env(safe-area-inset-bottom)` is the document's inset on native, 0 under the default `viewport-fit`.)
