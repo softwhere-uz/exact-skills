@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.7 (2026-12-16)
+
+On 2026-12-15 expo/exact `main` became **Exact 3** (a Rust rewrite with a new Contract dialect, a native `exact` CLI
+and its own Git history). Exact 2 is frozen on `exact2-release` / tag `exact2-final` (`6c5aa5ea7`). Exact 3 apps
+also have `app.contract` / `app.forma`, so these Exact 2 skills could fire there with wrong advice.
+
+- **Version gate in every skill:** each skill first tells Exact 2 (`exact.mjs`, `bun exact.mjs …`, `.exact/checkout`,
+  `shape X`, `exact.json` packages) from Exact 3 (the `exact` CLI, blocks ending in `:`, `type X = {…}`,
+  `source f() -> T:`, `modules/<slug>/module.contract`, `.exact3/`). In an Exact 3 app it says this plugin is
+  Exact 2-only and sends the agent to the official Exact 3 docs (docs MCP, `llms.txt`, the checkout's `AGENTS.md`),
+  keeping only framework-neutral judgement. `exact-overview` has the full table.
+- **`exact feedback never`:** in an Exact 3 checkout or app run it before other `exact` commands (the Exact 3 README's
+  starter prompt sends feedback diaries without asking); never `exact feedback send` without the owner.
+- **Docs lookups:** the site and the docs MCP now serve Exact 3 and `search_docs` indexes only Exact 3, so Exact 2
+  lookups go to `bun exact.mjs docs` or `/docs/exact2/…` (`https://exact.expo.dev/docs/exact2/llms.txt`). Fixed
+  `exact-overview`'s docs line (it said the site serves Exact 2) and `references/changes.md` (new pins: base on
+  `exact2-release`, never upstream `main`).
+- **Descriptions** (skills, plugin, marketplace, READMEs) now say Expo Exact 2.
+- `scripts/verify-examples.sh` on the unchanged examples: 4 apps, 0 errors, `forma check` passes (`contract` at
+  `7702c0266`, an ancestor of `exact2-final`).
+
 ## 0.1.6 (2026-12-14)
 
 Expo/exact `origin/main` was still `7702c0266` (no commits since 0.1.5's audit) and `rules/DEFERRED.md` is unchanged

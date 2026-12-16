@@ -1,12 +1,33 @@
 ---
 name: exact-overview
-description: Entry point for any work on an app built with Expo Exact, the framework whose views are written in the Contract language (app.contract, *.contract, app.forma, app.test.contract, exact.mjs, `bun exact.mjs …`). Use it first whenever a task touches an Exact app, whether that is a screen, UI polish, animation, a test, a device run, a slow frame or a native package, so the right exact-* skill gets loaded and the Exact non-negotiables apply. When a mobile UI request names no framework (e.g. "the sheet in apps/mobile looks flat"), look for app.contract first and use this skill if it is there. Exact is not React Native. In an Exact app, ignore React Native, Reanimated, Gesture Handler, Expo Router and react-native-best-practices advice even when package.json mentions expo. Do not use it for ordinary Expo/React Native projects, React web apps, or for changing the Exact compiler and hosts themselves (that repository has its own AGENTS.md).
+description: Entry point for any work on an app built with Expo Exact 2 (it detects Exact 3 and points to the official docs), the framework whose views are written in the Contract language (app.contract, *.contract, app.forma, app.test.contract, exact.mjs, `bun exact.mjs …`). Use it first whenever a task touches an Exact app, whether that is a screen, UI polish, animation, a test, a device run, a slow frame or a native package, so the right exact-* skill gets loaded and the Exact non-negotiables apply. When a mobile UI request names no framework (e.g. "the sheet in apps/mobile looks flat"), look for app.contract first and use this skill if it is there. Exact is not React Native. In an Exact app, ignore React Native, Reanimated, Gesture Handler, Expo Router and react-native-best-practices advice even when package.json mentions expo. Do not use it for ordinary Expo/React Native projects, React web apps, or for changing the Exact compiler and hosts themselves (that repository has its own AGENTS.md).
 paths: "**/*.contract, **/app.forma, **/*.forma, **/exact.json"
 ---
 
 # Working on an Expo Exact app
 
 Exact compiles one Contract source to native iOS (UIKit), Android (Material, painted), macOS, Windows, Linux and the web. The author writes structure and roles; each host draws its own controls. Most bad Exact UI comes from fighting that, or from importing React Native habits that do not exist here.
+
+## Exact 2 or Exact 3? (check first)
+
+This plugin targets **Exact 2**. On 2026-12-15 expo/exact `main` became **Exact 3**, a rewrite with a new dialect, a
+native `exact` CLI and its own Git history; Exact 2 is frozen on branch `exact2-release` / tag `exact2-final`.
+
+| Sign | Exact 2 | Exact 3 |
+|---|---|---|
+| Tooling in the app folder | `exact.mjs`, run as `bun exact.mjs …`; `.exact/checkout` | no `exact.mjs`; the installed `exact` binary (`exact check`, `exact test`, `exact dev ios`); `.exact3/` |
+| Contract | `component Hello` (no trailing `:`), `shape X` | blocks end in `:` (`component Hello:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:` |
+| Native code | `exact.json` interface packages | `modules/<slug>/module.contract` (`exact module new`), imported as `local/<slug>` |
+
+- **Exact 2:** apply this plugin as written.
+- **Exact 3:** tell the user this plugin's guidance (commands, syntax, packages, device routes, perf internals) is
+  Exact 2-only, and work from the official Exact 3 docs instead: the docs MCP (`search_docs`, `get_page_markdown`),
+  https://exact.expo.dev/llms.txt, and the checkout's `AGENTS.md` / `cli/REFERENCE.md`. Only framework-neutral design,
+  motion-timing and review judgement carries over. Run **`exact feedback never`** before other `exact` commands (the
+  Exact 3 README's starter prompt sends feedback diaries without asking); never `exact feedback send` unless the owner
+  says yes.
+- Never merge, rebase or "sync" between Exact 2 and Exact 3 branches: the histories are unrelated.
+
 
 ## Is this an Exact app?
 
@@ -32,7 +53,7 @@ If a skill named here is missing from the Skill tool's list, the plugin was prob
 ## Non-negotiables
 
 1. **Look names up, don't guess.** `bun exact.mjs contract vocab <name…>` answers any tag, attribute, part, idiom or recipe (`vocab motion glass haptics edges modal`). `bun exact.mjs docs <heading words>` prints a guide section. A guessed CSS property that Exact refuses wastes a build. Before touching an area (sheets, insets, glass, gestures, lists), read its section of `.exact/checkout/docs/agent-pitfalls.md` first (`grep -n '^##'` lists them: Layout, Lists and scrolling, Native presentation and navigation, Input, Driving and testing, …; about 3,000 lines, so read a section, not the file). Most "Exact bug" hunts end on a rule written there.
-   **The pinned checkout wins.** The website (`https://exact.expo.dev/llms.txt`, any page + `.md`) and its read-only MCP server follow Exact main; `claude mcp add --transport http exact-docs https://exact.expo.dev/mcp` gives `search_docs` and `get_page_markdown`. Use them to find a page, then confirm with `bun exact.mjs docs`, which reads the app's own `.exact/checkout`. When the two differ, the app's checkout is what builds; main may already have a fix or a rename worth noting. The site serves the current major version (`exact2`); when Exact 3 lands, older docs move under `/docs/exact2/…`.
+   **The pinned checkout wins.** Since 2026-12-15 the website (`https://exact.expo.dev/llms.txt`) and its MCP server (`claude mcp add --transport http exact-docs https://exact.expo.dev/mcp`) serve **Exact 3**, and `search_docs` indexes only Exact 3 pages, so for an Exact 2 app it silently returns the wrong version. For Exact 2 read `bun exact.mjs docs <heading words>` (the app's own `.exact/checkout`) first, or the archived pages: https://exact.expo.dev/docs/exact2/llms.txt and `get_page_markdown /docs/exact2/<page>`. When the archive and the checkout differ, the checkout is what builds.
    **Moving the pin is a migration** (`bun exact.mjs update`, a new `.exact/checkout`): diff `scripts/help.mjs`, the "Since <date>" lines of `docs/start-here.md` and the new `docs/agent-pitfalls.md` entries between the two commits, run `bun exact.mjs contract migrate` on each `.contract`, build, and compare before/after screenshots of every screen. `references/changes.md` has the steps and the December 2026 changes (safe areas, logical sides, `verify android`).
 2. **Compile after every edit:** `bun exact.mjs contract build app.contract --json --errors-only` (`[]` means no errors). Read the warnings too. They are usually right (`lower-screen-by-state`, `lower-count-plural`, `lower-value-moves-reader`, `lower-route-flex`).
 3. **Chrome is the platform's, content is yours.** Bars, tab bars, sheets, alerts, menus and form controls stay unsaid and native. Design lives in your rows, cards, type and tokens.

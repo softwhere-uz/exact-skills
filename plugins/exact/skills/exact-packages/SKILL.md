@@ -1,12 +1,22 @@
 ---
 name: exact-packages
-description: Writing, testing and publishing native packages for Expo Exact, the way exact-glass is built. Covers the interface `exact.json` (views with props and events, sources under `names`, shapes, config), per-target implementations (Kotlin `ExactExtension`, Swift `ExactPackage`, web `roster` and `implementation({config})`), a Contract component library shipped beside it, app.json package config and env keys, native touch and accessibility rules, the example app and per-platform verification, and npm packaging. Use it whenever someone creates or edits an Exact package or library (an `exact.json` with `"kind": "interface"` or `"implementation"`, `android/*.kt`, `apple/*.swift`, `web/index.js`), wraps a native SDK (maps, payments, blur, camera, charts) for Exact, or asks how to publish one. Do not use it for an app's single in-app native module (see Exact's `docs/recipes/native-module.md`), for Expo modules (`expo-module.config.json`) or React Native libraries.
+description: Writing, testing and publishing native packages for Expo Exact 2, the way exact-glass is built. Covers the interface `exact.json` (views with props and events, sources under `names`, shapes, config), per-target implementations (Kotlin `ExactExtension`, Swift `ExactPackage`, web `roster` and `implementation({config})`), a Contract component library shipped beside it, app.json package config and env keys, native touch and accessibility rules, the example app and per-platform verification, and npm packaging. Use it whenever someone creates or edits an Exact package or library (an `exact.json` with `"kind": "interface"` or `"implementation"`, `android/*.kt`, `apple/*.swift`, `web/index.js`), wraps a native SDK (maps, payments, blur, camera, charts) for Exact, or asks how to publish one. Do not use it for an app's single in-app native module (see Exact's `docs/recipes/native-module.md`), for Expo modules (`expo-module.config.json`) or React Native libraries.
 paths: "**/exact.json"
 ---
 
 # Exact native packages
 
 A package gives Exact apps something the platform has and Exact doesn't draw: a native view (`glass-view`, a map), a source of data (`swatchReports()`), or both. The interface is declared once. Each platform implements it. A Contract library on top gives app authors a component that picks the right path per host. The source of truth for the shape is Exact's own fixture: `packages/fixtures/swatch` in the Exact checkout (a view, a live source, config, tests, a phone checklist).
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). Exact 3 has no `exact.json` packages: an app-owned module is `modules/<slug>/module.contract` made with `exact module new` (`ExactModule`, `exactModule(context)`), and out-of-tree third-party packages are planned only for 1.0 GA. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## Layout
 

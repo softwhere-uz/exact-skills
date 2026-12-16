@@ -82,7 +82,7 @@ Requirements discovered the hard way:
 | `{"op":"springboard","action":"home"\|"lock"\|"tap"\|"hold"\|"swipe"\|"tree"\|"find", …}` | SpringBoard: Home, lock, taps and swipes outside the app, its tree, an element by exact `label` |
 | `{"op":"foreground"}`, `{"op":"orientation","to":"landscapeLeft"}`, `{"op":"screen"}` | app state, rotate the device, display sizes and orientation |
 
-Each gesture answers `{"done":true,"injected":{…}}`. Current Exact main also has a `fingers` op that this list predates.
+Each gesture answers `{"done":true,"injected":{…}}`. Exact 2 at `exact2-final` also has a `fingers` op that this list predates.
 
 **A drag may not move a custom drag-to-resize sheet.** Seen once (a runner built from early-December Exact, iOS 27.2, iPhone 12 Pro): the `drag` op scrolled lists and scroll views, but a sheet sized with `heightDragFor` did not follow it, though `done` came back. The cause is not established (the runner's default path is XCUICoordinate's `press(forDuration:thenDragTo:)`; current main also has an event-synthesizer path through `screen`/`screenTo`). Don't read a sheet that stays put as an app bug from this alone. Raise the sheet another way the app offers (a tap on its search field, if focusing it expands the sheet; a control or deep link that sets its height), or check the drag by hand on the phone.
 

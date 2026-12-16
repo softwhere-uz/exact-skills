@@ -1,12 +1,22 @@
 ---
 name: exact-motion
-description: Motion and feel for Expo Exact apps in Contract syntax. Covers when to animate (frequency gate), duration, easing and spring tables as `-exact-spring(stiffness, damping, mass)`, `transition`, `keyframes`/`animation`, `-exact-exit-animation`, `-exact-layout-transition`, `sharedElement`, `navigationSource` zoom, `::view-transition-*` route parts, scroll/view/drag timelines, rolling digits, press feedback (`-exact-press-scale`, `:active`), haptics per moment, reduced motion, per-platform limits and frame cost. Use it whenever you add or change anything that moves, appears, disappears, is pressed or gives feedback in an Exact app (.contract files), including "feels static / janky / cheap / no feedback", springs, sheets snapping, list inserts, skeleton shimmer, pin selection, number tickers or haptics. Do not use it for Reanimated, Framer Motion, CSS-on-the-web or SwiftUI animation code.
+description: Motion and feel for Expo Exact 2 apps in Contract syntax. Covers when to animate (frequency gate), duration, easing and spring tables as `-exact-spring(stiffness, damping, mass)`, `transition`, `keyframes`/`animation`, `-exact-exit-animation`, `-exact-layout-transition`, `sharedElement`, `navigationSource` zoom, `::view-transition-*` route parts, scroll/view/drag timelines, rolling digits, press feedback (`-exact-press-scale`, `:active`), haptics per moment, reduced motion, per-platform limits and frame cost. Use it whenever you add or change anything that moves, appears, disappears, is pressed or gives feedback in an Exact app (.contract files), including "feels static / janky / cheap / no feedback", springs, sheets snapping, list inserts, skeleton shimmer, pin selection, number tickers or haptics. Do not use it for Reanimated, Framer Motion, CSS-on-the-web or SwiftUI animation code.
 paths: "**/*.contract"
 ---
 
 # Motion that feels native in Exact
 
 Motion is for orientation and feedback. An animation that doesn't guide attention, show a state change or keep spatial continuity gets cut. Responsiveness beats smoothness: a press shows at touch-down, and nothing waits for an animation to finish before taking input.
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). Only the framework-neutral timing ideas here (frequency gate, durations, spring feel, reduced motion) still apply; its Contract properties, snippets and commands do not. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## 1. Gate first
 

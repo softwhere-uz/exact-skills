@@ -2,7 +2,7 @@
 
 ## Moving the pin is a migration, not a bump
 
-Exact main moves fast (often 100+ commits a day), and a change can shift layout without failing a build (the
+Exact 2 is frozen at `exact2-release` / `exact2-final` (2026-12-15); base a new pin there or on a fork branch, never on upstream `main` (Exact 3, unrelated history). Before the freeze Exact main moved fast (often 100+ commits a day), and a change can shift layout without failing a build (the
 2026-12-06 safe-area change moved floating chrome silently). For each pin move:
 
 1. Note both commits: `git -C .exact/checkout rev-parse --short HEAD` before and after `bun exact.mjs update`.
@@ -95,4 +95,4 @@ Source: `docs/recipes/safe-areas.md`, `docs/contract-for-agents.md` ("Length cal
 - `test web --jobs <n>` (parallel workers, default min(CPUs, 4)) and `--no-cache` / `EXACT_NO_CACHE=1`.
 - `android --abis` also takes `armeabi-v7a`.
 - Expo Observe is built in (`launch: ["observe"]` in app.json; recipe `observe`).
-- Docs site: versioned (current `exact2`); the docs MCP follows main.
+- Docs site: since 2026-12-15 the site and the docs MCP serve Exact 3; Exact 2 pages live under `/docs/exact2/…` (`https://exact.expo.dev/docs/exact2/llms.txt`).

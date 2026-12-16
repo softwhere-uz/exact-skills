@@ -4,6 +4,12 @@ Measured with Claude Code 2.1.337 on Windows (default model), with this plugin i
 
 ## 1. Snippet correctness
 
+### 0.1.7
+
+`scripts/verify-examples.sh` with the `contract` CLI at Exact 2 `7702c0266` (an ancestor of `exact2-final`):
+4 apps, 0 errors, `forma check` passes. Examples are unchanged; the release adds the Exact 2/3 version gate (text
+only, no trigger evals run).
+
 ### 0.1.6
 
 `scripts/verify-examples.sh` (now giving each example an iOS/Android/web `app.json`) with the `contract` CLI at Exact

@@ -1,11 +1,21 @@
 ---
 name: exact-polish-review
-description: Reviews screenshots of an Expo Exact app (or any native iOS/Android app UI) the way a strict design lead would. Use this skill whenever someone shares, attaches or mentions app screenshots ("here are screenshots", "I attached iPhone/Android shots", light/dark) and asks what is wrong, whether a screen or sheet is good enough to ship, to review, critique, audit or grade it, and before UI work in an Exact app is called done. Load it first, before looking for the image files, even when none are attached or found: it says how to capture them and never approves without them. It produces capped P0–P3 findings with measured evidence and Contract/app.forma fixes, 0–10 scores per dimension and a Block / Needs changes / Approve verdict, checking hierarchy, spacing, alignment, contrast, touch targets, states, iOS and Android conventions, motion and the tells of generic or AI-made design. Do not use it for code review of logic, or for web pages and landing pages.
+description: Reviews screenshots of an Expo Exact 2 app (or any native iOS/Android app UI) the way a strict design lead would. Use this skill whenever someone shares, attaches or mentions app screenshots ("here are screenshots", "I attached iPhone/Android shots", light/dark) and asks what is wrong, whether a screen or sheet is good enough to ship, to review, critique, audit or grade it, and before UI work in an Exact app is called done. Load it first, before looking for the image files, even when none are attached or found: it says how to capture them and never approves without them. It produces capped P0–P3 findings with measured evidence and Contract/app.forma fixes, 0–10 scores per dimension and a Block / Needs changes / Approve verdict, checking hierarchy, spacing, alignment, contrast, touch targets, states, iOS and Android conventions, motion and the tells of generic or AI-made design. Do not use it for code review of logic, or for web pages and landing pages.
 ---
 
 # Polish review on real screenshots
 
 Builders are optimists about their own screens. This review is the separate, strict evaluator. It approves only what it has seen rendered.
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). The review method, rubric and platform conventions still apply; write remedies from the Exact 3 docs, not this skill's Contract/app.forma syntax. Non-Exact native apps are unaffected. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## Inputs (no screenshots, no verdict)
 

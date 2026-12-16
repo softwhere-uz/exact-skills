@@ -1,12 +1,22 @@
 ---
 name: exact-design
-description: Premium native UI design for Expo Exact apps written in the Contract language. Covers design direction, an app.forma token system (type ladder, 4-pt spacing, concentric radii, light/dark colour, elevation, materials), hierarchy, content shaping, designed states, map and bottom-sheet layouts, "same design, native mechanics" on iOS and Android, and accessibility. Use it whenever you create or edit a screen, .contract view or app.forma in an Exact app, or someone says a screen, sheet or card looks flat, ugly, generic, cheap, cluttered, "like a form" or not premium, or that the Android version looks like a stock Material sample (lavender pills, Material You colours) instead of the brand; also for a redesign, theme, dark mode, card, sheet or map screen. When a mobile UI request names no framework, check for app.contract and use this skill if it is there. Pair it with exact-motion. Do not use it for React Native, Flutter, SwiftUI or web CSS apps, or for data/logic changes with no visual effect.
+description: Premium native UI design for Expo Exact 2 apps written in the Contract language. Covers design direction, an app.forma token system (type ladder, 4-pt spacing, concentric radii, light/dark colour, elevation, materials), hierarchy, content shaping, designed states, map and bottom-sheet layouts, "same design, native mechanics" on iOS and Android, and accessibility. Use it whenever you create or edit a screen, .contract view or app.forma in an Exact app, or someone says a screen, sheet or card looks flat, ugly, generic, cheap, cluttered, "like a form" or not premium, or that the Android version looks like a stock Material sample (lavender pills, Material You colours) instead of the brand; also for a redesign, theme, dark mode, card, sheet or map screen. When a mobile UI request names no framework, check for app.contract and use this skill if it is there. Pair it with exact-motion. Do not use it for React Native, Flutter, SwiftUI or web CSS apps, or for data/logic changes with no visual effect.
 paths: "**/*.contract, **/*.forma"
 ---
 
 # Designing Exact apps that feel premium
 
 Exact's rule is "write the web, ship the platform": you say what a thing *is*, and each host draws the native control. Premium comes from what *you* own (content, hierarchy, type, colour tokens, spacing, states and motion), on top of native mechanics you leave alone. The usual failure is not ugly controls. It is a flat form with no focal point, every line at body size, a random accent, and Android showing a stock Material sample.
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). Only the framework-neutral design ideas here (direction, hierarchy, token roles, spacing, states) still apply; its Contract snippets, property names, examples and commands do not. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## 1. Decide the direction before touching a screen
 

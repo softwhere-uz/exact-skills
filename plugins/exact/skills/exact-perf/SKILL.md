@@ -1,11 +1,21 @@
 ---
 name: exact-perf
-description: Frame-budget performance for Expo Exact apps on iOS and Android. Covers what runs per frame and per pointer move, host-side vs round-trip work in Contract, backdrop-filter/blur and material cost (including the Android stacked-backdrop 2^n−1 blur bug and blur over a native map's SurfaceView/TextureView), infinite animations, long lists, native views in rows, measuring with `dumpsys gfxinfo` (janky %, percentiles), Perfetto traces, Exact's iOS feel probe and `perf frames`, and the usual fixes. Use it whenever an Exact app is laggy, janky, stutters, drops frames, pans or scrolls slowly, heats the phone or drains battery, an ANR appears, or before adding blur/glass, a scroll effect or an infinite animation over a map or list. Do not use it for React Native/Hermes profiling, web Lighthouse work, or backend latency.
+description: Frame-budget performance for Expo Exact 2 apps on iOS and Android. Covers what runs per frame and per pointer move, host-side vs round-trip work in Contract, backdrop-filter/blur and material cost (including the Android stacked-backdrop 2^n−1 blur bug and blur over a native map's SurfaceView/TextureView), infinite animations, long lists, native views in rows, measuring with `dumpsys gfxinfo` (janky %, percentiles), Perfetto traces, Exact's iOS feel probe and `perf frames`, and the usual fixes. Use it whenever an Exact app is laggy, janky, stutters, drops frames, pans or scrolls slowly, heats the phone or drains battery, an ANR appears, or before adding blur/glass, a scroll effect or an infinite animation over a map or list. Do not use it for React Native/Hermes profiling, web Lighthouse work, or backend latency.
 ---
 
 # Exact performance: find whose time it is, then fix the cause
 
 Budget per frame: 16.7 ms at 60 Hz, 8.3 ms at 120 Hz (ProMotion, many Android phones). A design that is right but drops frames reads as cheap. Measure the build that ships, find whose the time is, and change only that.
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). Exact 3's Android host is HWUI plus native controls: the painted-canvas internals and the 2^n−1 backdrop bug here are Exact 2 only. Generic measurement (`dumpsys gfxinfo`, Perfetto) still applies. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## 1. What costs per frame
 

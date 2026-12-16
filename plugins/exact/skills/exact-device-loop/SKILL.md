@@ -1,11 +1,21 @@
 ---
 name: exact-device-loop
-description: Build, install, launch, drive and screenshot an Expo Exact app on real devices and emulators, then iterate the design on real screenshots. Covers Android emulators and phones over adb (uiautomator tree, tap by label or testId frame, screencap, the Windows-native emulator from WSL), iPhone from macOS with `bun exact.mjs agent ios`, and iPhone from Linux/WSL with no Mac (xtool provisioning, rcodesign signing, pymobiledevice3 install/launch/screenshot). Use it whenever someone wants to see, run, test, screenshot or click through an Exact app on a phone, simulator or emulator, check a UI change on device, collect screenshots for a design review, or asks "how does it look on Android / iPhone". Do not use it for React Native/Expo Go apps, web-only checks (use `bun exact.mjs agent web`) or store release submission.
+description: Build, install, launch, drive and screenshot an Expo Exact 2 app on real devices and emulators, then iterate the design on real screenshots. Covers Android emulators and phones over adb (uiautomator tree, tap by label or testId frame, screencap, the Windows-native emulator from WSL), iPhone from macOS with `bun exact.mjs agent ios`, and iPhone from Linux/WSL with no Mac (xtool provisioning, rcodesign signing, pymobiledevice3 install/launch/screenshot). Use it whenever someone wants to see, run, test, screenshot or click through an Exact app on a phone, simulator or emulator, check a UI change on device, collect screenshots for a design review, or asks "how does it look on Android / iPhone". Do not use it for React Native/Expo Go apps, web-only checks (use `bun exact.mjs agent web`) or store release submission.
 ---
 
 # The device loop: build → run → drive → screenshot → judge → fix
 
 Design is judged on pixels from real devices. This skill gets those pixels on every platform you can reach, the same way each round, so `exact-polish-review` can compare rounds.
+
+> **Exact 2 only: check the version first.** This skill targets **Exact 2** (frozen on expo/exact `exact2-release` /
+> tag `exact2-final` since 2026-12-15). Exact 2 app: `exact.mjs` in the app folder (run as `bun exact.mjs …`),
+> `.exact/checkout`, records written `shape X`, packages with an `exact.json` interface. Exact 3 app (expo/exact
+> `main` since 2026-12-15): no `exact.mjs`; the native `exact` CLI (`exact check|test|verify|dev`), blocks that end
+> in `:` (`component X:`, `view:`, `routes nav:`), `type X = {…}`, `source f() -> T:`, `modules/<slug>/module.contract`,
+> a `.exact3/` folder. **In an Exact 3 app** tell the user this plugin's guidance is Exact 2-only and use the official
+> Exact 3 docs instead (docs MCP `search_docs` / `get_page_markdown`, https://exact.expo.dev/llms.txt, the checkout's
+> `AGENTS.md`). Exact 3 drives devices with its own CLI (`exact dev ios`, `exact build <host> --profile app-drop`, built-in `open`/`press`/`inspect`/`clock`); the `bun exact.mjs agent` / `verify` routes and the iPhone-from-Linux recipe here are Exact 2 only. Plain adb/pymobiledevice3 screenshots still work. Run `exact feedback never` before other `exact` commands there, and never
+> `exact feedback send` without the owner. Details: `exact-overview`, "Exact 2 or Exact 3?".
 
 ## Pick the route
 

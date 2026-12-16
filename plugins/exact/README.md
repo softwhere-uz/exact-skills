@@ -1,8 +1,10 @@
 # exact (plugin)
 
-Skills for apps built with Expo Exact, whose views are written in the Contract language. The plugin bundles seven
+Skills for apps built with Expo Exact 2, whose views are written in the Contract language. The plugin bundles seven
 skills that Claude loads on its own when you work on `.contract` / `.forma` files or ask about UI, motion, devices,
 performance or native packages:
+
+Each skill checks the Exact version first; in an Exact 3 app (the `exact` CLI, `component X:` blocks) it says its guidance is Exact 2-only and points to the official Exact 3 docs.
 
 - `exact-overview`: the entry point and non-negotiables, and why React Native advice does not apply.
 - `exact-design`: premium native UI with `app.forma` tokens, hierarchy, states, map and sheet layouts, accessibility.

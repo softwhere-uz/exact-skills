@@ -1,6 +1,8 @@
 # exact-skills
 
-Agent skills for apps built with [Expo Exact](https://github.com/expo/exact), the framework whose views are written in the **Contract** language and drawn natively by UIKit on iOS, Material on Android, and painted hosts on macOS, Windows, Linux and the web.
+Agent skills for apps built with [Expo Exact](https://github.com/expo/exact) **2** (frozen on `exact2-release` / `exact2-final` since 2026-12-15), the framework whose views are written in the **Contract** language and drawn natively by UIKit on iOS, Material on Android, and painted hosts on macOS, Windows, Linux and the web.
+
+> **Exact 3 apps:** since 2026-12-15 expo/exact `main` is Exact 3, a rewrite with a new dialect and a native `exact` CLI. Every skill checks the version first (`exact.mjs` / `bun exact.mjs` = Exact 2; the `exact` CLI, `component X:` blocks, `module.contract` = Exact 3) and, in an Exact 3 app, says its guidance is Exact 2-only and sends the agent to the official Exact 3 docs (docs MCP, `https://exact.expo.dev/llms.txt`). There it also runs `exact feedback never` first.
 
 General design and motion skills target CSS, React Native or SwiftUI, and they push Exact apps toward the wrong APIs. These skills speak Contract and `app.forma`, know what each Exact host draws, and close the loop on real devices.
 
